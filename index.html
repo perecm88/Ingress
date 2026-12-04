@@ -1,0 +1,2906 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b121a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Ingress Field Desk · Mobile v3.2</title>
+<link rel="preconnect" href="https://unpkg.com">
+<link rel="preconnect" href="https://a.tile.openstreetmap.org">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{
+  --bg:#09121a;
+  --panel:#12202c;
+  --panel2:#192b39;
+  --panel3:#213747;
+  --line:rgba(193,218,231,.14);
+  --text:#eef6fa;
+  --muted:#91a7b5;
+  --mint:#8be0c1;
+  --mint2:#4fc5a1;
+  --red:#ff667d;
+  --blue:#77b7ff;
+  --gold:#ffcf74;
+  --green:#76d6a5;
+  --shadow:0 12px 34px rgba(0,0,0,.28);
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{background:radial-gradient(750px 350px at 10% -15%,rgba(79,197,161,.12),transparent 65%),var(--bg)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;touch-action:manipulation}
+.app{max-width:1180px;margin:0 auto;padding:14px 14px calc(88px + var(--safe-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:39px;height:39px;flex:none;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#b2f3d9,#57cba5);color:#082017;font-weight:950;font-size:21px}
+.eyebrow{font-size:9px;letter-spacing:.17em;text-transform:uppercase;color:var(--mint);font-weight:850}
+.brand h1{font-size:19px;line-height:1.1;margin:3px 0 0;letter-spacing:-.03em}
+.mission-select{max-width:44%;min-width:110px;padding:10px 28px 10px 10px;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--text);font-size:12px;font-weight:750}
+.subhead{color:var(--muted);font-size:11px;line-height:1.45;margin:0 0 13px}
+.view{display:none}
+.view.active{display:block}
+.card{background:linear-gradient(180deg,rgba(24,42,56,.98),rgba(17,31,43,.98));border:1px solid var(--line);border-radius:17px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow);min-width:0}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:9px;margin-bottom:11px}
+.card-title{font-size:13px;font-weight:850}
+.kicker{font-size:9px;color:var(--muted);font-weight:850;letter-spacing:.13em;text-transform:uppercase}
+.muted{color:var(--muted)}
+.small{font-size:11px;line-height:1.5}
+.btn{min-height:43px;padding:10px 13px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);color:var(--text);font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.btn:active{transform:scale(.985)}
+.btn:disabled{opacity:.42;filter:saturate(.4);pointer-events:none}
+.btn.primary{background:var(--mint);color:#082017;border-color:transparent}
+.btn.danger{color:#ffabb6;border-color:rgba(255,102,125,.25);background:rgba(255,102,125,.08)}
+.btn.blue{background:rgba(119,183,255,.12);border-color:rgba(119,183,255,.25);color:#b6d7ff}
+.btn.green{background:rgba(118,214,165,.13);border-color:rgba(118,214,165,.25);color:#a7f0c4}
+.btn.gold{background:rgba(255,207,116,.11);border-color:rgba(255,207,116,.25);color:#ffe0a2}
+.btn.purple{background:rgba(196,155,255,.12);border-color:rgba(196,155,255,.25);color:#dec8ff}
+.btn.full{width:100%}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.btn-row>*{flex:1}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.stat{padding:10px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025)}
+.stat strong{font-size:21px;letter-spacing:-.04em;display:block}
+.stat span{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;font-weight:800}
+.status{border:1px solid rgba(255,207,116,.2);background:rgba(255,207,116,.06);color:#ffdfa0;border-radius:10px;padding:10px 11px;font-size:11px;line-height:1.45;margin:0 0 10px}
+.status.ok{color:var(--mint);border-color:rgba(139,224,193,.2);background:rgba(139,224,193,.06)}
+.status.error{color:#ffb1bc;border-color:rgba(255,102,125,.24);background:rgba(255,102,125,.07)}
+
+/* MAP & COMPACT MODE */
+#mapWrap{position:relative;border-radius:12px;overflow:hidden}
+#map{height:clamp(380px,55vh,660px);width:100%;border-radius:12px;background:#dce5e9;z-index:1;overflow:hidden}
+.map-card{padding:10px}
+.maptools{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.maptools .btn{flex:1;min-width:95px;padding:9px 10px;font-size:11px}
+.legend{display:flex;gap:11px;flex-wrap:wrap;margin:9px 2px 0;color:var(--muted);font-size:10px}
+.legend i{display:inline-block;width:15px;height:3px;vertical-align:middle;border-radius:9px;margin-right:4px}
+.mission-legend{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 9px}
+.m-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:99px;border:1px solid var(--line);background:rgba(12,24,34,.85);font-size:10px;font-weight:750;color:var(--text)}
+.m-chip i{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.fieldline{background:var(--red)}.planline{background:var(--blue)}.doneLine{background:var(--green)}.selectedLine{background:var(--gold)}
+.fieldtip{font-size:10px;color:var(--muted);margin:8px 2px 0;line-height:1.45}
+
+/* COMPACT FULLSCREEN OVERRIDES */
+body.compact-mode{overflow:hidden}
+body.compact-mode .top,
+body.compact-mode .subhead,
+body.compact-mode #storageBanner,
+body.compact-mode .map-card>.card-head,
+body.compact-mode .map-scope-bar,
+body.compact-mode #missionColorLegend,
+body.compact-mode .legend,
+body.compact-mode .maptools,
+body.compact-mode .fieldtip,
+body.compact-mode .map-info,
+body.compact-mode .bottomnav{display:none!important}
+body.compact-mode .app{max-width:none;padding:0;margin:0}
+body.compact-mode .map-card{border:0;border-radius:0;padding:0;margin:0;background:transparent;box-shadow:none}
+body.compact-mode #mapWrap{position:fixed;inset:0;width:100vw;height:100dvh;border-radius:0;z-index:2500}
+body.compact-mode #map{height:100dvh!important;width:100vw!important;border-radius:0}
+
+/* COMPACT HUD & FLOATING CONTROLS */
+.compact-exit{display:none}
+body.compact-mode .compact-exit{
+  position:fixed;
+  top:calc(10px + var(--safe-top));
+  right:10px;
+  z-index:2650;
+  width:44px;
+  height:44px;
+  border-radius:13px;
+  border:1px solid rgba(255,255,255,.22);
+  background:rgba(11,22,32,.92);
+  backdrop-filter:blur(12px);
+  color:#fff;
+  font-size:18px;
+  font-weight:900;
+  display:grid;
+  place-items:center;
+  box-shadow:0 8px 24px rgba(0,0,0,.45);
+}
+.compact-hud{display:none}
+body.compact-mode .compact-hud{
+  position:fixed;
+  top:calc(10px + var(--safe-top));
+  left:10px;
+  right:62px;
+  z-index:2640;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:7px 9px;
+  border-radius:13px;
+  border:1px solid rgba(193,218,231,.2);
+  background:rgba(11,22,32,.92);
+  backdrop-filter:blur(12px);
+  box-shadow:0 8px 24px rgba(0,0,0,.45);
+  min-width:0;
+}
+.hud-step-info{flex:1;min-width:0}
+.hud-step-title{font-size:11px;font-weight:900;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud-step-sub{font-size:10px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud-btn{height:34px;min-width:34px;padding:0 9px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:11px;font-weight:850;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.hud-btn.done{background:var(--mint);color:#082017;border-color:transparent}
+.hud-btn.gold{background:rgba(255,207,116,.18);border-color:rgba(255,207,116,.4);color:var(--gold)}
+
+/* BOTTOM FLOATING PORTAL ACTION DRAWER */
+.portal-drawer{
+  position:fixed;
+  left:10px;
+  right:10px;
+  bottom:calc(74px + var(--safe-bottom));
+  z-index:2660;
+  background:rgba(14,27,38,.96);
+  backdrop-filter:blur(16px);
+  border:1px solid rgba(139,224,193,.32);
+  border-radius:16px;
+  padding:12px;
+  box-shadow:0 14px 36px rgba(0,0,0,.55);
+  max-width:560px;
+  margin:0 auto;
+}
+body.compact-mode .portal-drawer{
+  bottom:calc(10px + var(--safe-bottom));
+}
+.drawer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:9px}
+.drawer-title{font-size:13px;font-weight:900;line-height:1.3;overflow-wrap:break-word;word-break:normal}
+.drawer-meta{font-size:10px;color:var(--muted);margin-top:2px}
+.drawer-close{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);font-weight:900;flex:none}
+.drawer-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+/* FORMS, CARDS & PORTAL ROWS */
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.field{min-width:0}
+.field.span2{grid-column:1/-1}
+.field label{display:block;font-size:10px;color:var(--muted);font-weight:800;margin:0 0 5px}
+.field input,.field select,.field textarea,.text-area{width:100%;min-width:0;padding:11px;border:1px solid var(--line);border-radius:10px;background:#0c1822;color:var(--text);font-size:13px;outline:none}
+.field textarea,.text-area{min-height:115px;resize:vertical;line-height:1.5}
+.field input:focus,.field textarea:focus,.field select:focus,.text-area:focus{border-color:var(--mint)}
+.hint{color:var(--muted);font-size:10px;line-height:1.5;margin:7px 1px 0}
+.segmented{display:flex;gap:6px;padding:4px;background:#0b1720;border:1px solid var(--line);border-radius:11px}
+.segmented button{flex:1;border:0;border-radius:8px;background:transparent;color:var(--muted);padding:8px 6px;font-size:11px;font-weight:800}
+.segmented button.active{background:var(--panel3);color:var(--mint)}
+.list{display:flex;flex-direction:column;gap:8px}
+.rowitem{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02);min-width:0}
+.rowmain{min-width:0;flex:1}
+.rowtitle{font-size:13px;font-weight:800;line-height:1.3;overflow-wrap:break-word;word-break:normal}
+.rowsub{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.4;overflow-wrap:break-word;word-break:normal}
+
+/* 2-ROW MOBILE PORTAL CARD (NO TEXT CRUSHING) */
+.portal-card{display:flex;flex-direction:column;gap:9px;padding:11px 12px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.025);min-width:0}
+.portal-card-top{display:flex;align-items:flex-start;gap:10px;width:100%;min-width:0}
+.portal-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--line);width:100%}
+.portal-actions{display:flex;align-items:center;gap:6px;flex:none}
+.key-stepper{display:inline-flex;align-items:center;gap:6px;background:#0c1822;border:1px solid var(--line);border-radius:10px;padding:3px 5px}
+.key-btn{width:34px;height:32px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--mint);font-weight:900;font-size:12px}
+.key-btn:active{transform:scale(.95)}
+.key-count{min-width:44px;text-align:center;font-size:12px;font-weight:900;color:var(--gold)}
+
+.num{height:28px;width:28px;flex:none;border:1px solid rgba(139,224,193,.3);border-radius:9px;display:grid;place-items:center;color:var(--mint);background:rgba(139,224,193,.08);font-size:11px;font-weight:900}
+.iconbtn{width:36px;height:36px;flex:none;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);font-weight:900;font-size:13px}
+.iconbtn.remove{color:#ff9eac;border-color:rgba(255,102,125,.2)}
+.link-bullet{height:9px;width:9px;border-radius:50%;background:var(--red);flex:none}
+.empty{padding:17px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:11px}
+.step-card{border:1px solid rgba(255,207,116,.27);background:linear-gradient(130deg,rgba(255,207,116,.09),rgba(255,255,255,.02));border-radius:15px;padding:14px;margin-bottom:10px}
+.step-number{font-size:10px;color:var(--gold);font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.step-route{font-size:23px;font-weight:900;letter-spacing:-.04em;margin:7px 0}
+.step-meta{font-size:11px;color:var(--muted);line-height:1.5}
+.step-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.progress{height:7px;border-radius:99px;background:#0a151e;overflow:hidden;margin:10px 0}
+.progress>i{height:100%;width:0;display:block;border-radius:99px;background:linear-gradient(90deg,var(--mint2),var(--mint));transition:width .2s}
+.pill{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:99px;padding:4px 8px;font-size:9px;font-weight:850;color:var(--muted);white-space:nowrap}
+.pill.done{color:var(--green);border-color:rgba(118,214,165,.25)}
+.pill.active{color:var(--gold);border-color:rgba(255,207,116,.3)}
+.search{width:100%;padding:10px 11px;margin-bottom:8px;border:1px solid var(--line);border-radius:10px;background:#0b1720;color:var(--text);font-size:12px}
+.bottomnav{position:fixed;z-index:1000;bottom:0;left:0;right:0;padding:7px 8px calc(7px + var(--safe-bottom));background:rgba(7,15,22,.96);backdrop-filter:blur(16px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+.navbtn{border:0;border-radius:11px;background:transparent;color:#8095a2;min-height:52px;font-size:9px;font-weight:850;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.navbtn .navicon{font-size:18px;line-height:1}
+.navbtn.active{background:rgba(139,224,193,.1);color:var(--mint)}
+.hide{display:none!important}
+.leaflet-container{font-family:inherit}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#152534;color:#edf5f8}
+.leaflet-popup-content{font-size:12px;line-height:1.55}
+.leaflet-popup-content strong{color:var(--mint)}
+.leaflet-popup-content .link-popup-copy{margin:5px 0 9px;color:#b9c9d2}
+.leaflet-popup-content .link-popup-remove{width:100%;border:1px solid rgba(255,102,125,.35);border-radius:9px;background:rgba(255,102,125,.12);color:#ffb1bc;padding:9px 10px;font-weight:850;font-size:12px;min-height:40px}
+.popup-key-row{display:flex;align-items:center;gap:6px;margin-top:8px}
+.popup-key-btn{flex:1;min-height:34px;border-radius:8px;border:1px solid rgba(139,224,193,.35);background:rgba(139,224,193,.14);color:var(--mint);font-weight:900;font-size:12px}
+.portal-marker{background:transparent;border:0}
+.portal-marker div{width:29px;height:29px;display:grid;place-items:center;border-radius:10px;background:#132635;border:2px solid var(--mcolor,#8be0c1);color:#eafff5;font-weight:900;font-size:10px;box-shadow:0 3px 12px rgba(0,0,0,.4)}
+.portal-marker.other-mission div{opacity:.88;border-style:dashed}
+.portal-marker.selected div{background:var(--mcolor,#8be0c1);color:#092017;transform:scale(1.16);opacity:1;border-style:solid}
+.filelabel{display:flex;align-items:center;justify-content:center;gap:7px;min-height:43px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);font-size:12px;font-weight:800;padding:10px;cursor:pointer}
+.filelabel input{display:none}
+.notice{font-size:10px;color:var(--muted);line-height:1.55;padding:9px 10px;border:1px solid var(--line);border-radius:10px;margin-top:9px}
+.checkline{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;margin:9px 0}
+.checkline input{accent-color:var(--mint);width:17px;height:17px}
+.step-status-controls{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.mini{border:1px solid var(--line);border-radius:8px;background:#0c1822;color:var(--muted);padding:6px 8px;font-size:9px;font-weight:800}
+.mini.selected{border-color:var(--mint);color:var(--mint);background:rgba(139,224,193,.1)}
+.plan-row{align-items:flex-start}
+.recovery{border:1px solid rgba(255,102,125,.38);background:rgba(255,102,125,.08);border-radius:13px;padding:12px;margin:0 0 12px}
+.recovery strong{display:block;color:#ffb1bc;font-size:12px;margin-bottom:5px}
+.recovery p{font-size:11px;line-height:1.5;color:var(--text);margin:0 0 9px}
+.promptbox{min-height:160px}
+.preview{border:1px solid rgba(119,183,255,.25);background:rgba(119,183,255,.07);border-radius:12px;padding:12px;margin-top:10px}
+.preview strong{font-size:12px}
+.preview .btn-row{margin-top:9px}
+details.catalog-box summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-weight:850;font-size:13px}
+details.catalog-box summary::-webkit-details-marker{display:none}
+
+/* CUSTOM IN-APP DIALOG (NO NATIVE ALERT/CONFIRM) */
+.dialog-backdrop{position:fixed;inset:0;z-index:3000;background:rgba(4,9,14,.78);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px}
+.dialog-card{width:100%;max-width:440px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.dialog-title{font-size:14px;font-weight:900;margin:0 0 8px}
+.dialog-msg{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 12px;white-space:pre-line}
+
+@media(min-width:850px){
+  .app{padding:22px 22px 35px}
+  .bottomnav{position:sticky;bottom:auto;margin:15px 0 10px;border:1px solid var(--line);border-radius:14px;padding:5px;max-width:650px}
+  .navbtn{min-height:45px;flex-direction:row;font-size:11px}
+  .navbtn .navicon{font-size:15px}
+  .view.active#view-map{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,.65fr);gap:12px;align-items:start}
+  .view.active#view-map .map-card{grid-row:span 2}
+  .view.active#view-map .map-info{display:block}
+}
+@media(max-width:420px){
+  .app{padding-left:10px;padding-right:10px}
+  .mission-select{max-width:42%;font-size:11px}
+  .brand h1{font-size:17px}
+  .stats{gap:6px}
+  .stat{padding:8px}
+  .stat strong{font-size:19px}
+  .btn{padding:10px 9px;font-size:11px}
+  .step-route{font-size:21px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <div class="brand">
+    <div class="logo">⌖</div>
+    <div>
+      <div class="eyebrow">Ingress · Field operations · v3.2</div>
+      <h1>Field Desk <span class="muted" style="font-weight:500">Mobile</span></h1>
+    </div>
+  </div>
+  <select id="missionQuick" class="mission-select" aria-label="Misión activa"></select>
+</header>
+<p class="subhead" id="missionCaption">Planifica, registra y ejecuta enlaces. Guardado persistente en dispositivo.</p>
+
+<div id="storageBanner" class="recovery hide" role="alert">
+  <strong>⚠ Atención: guardado local bloqueado</strong>
+  <p id="storageMessage">No se ha podido leer el guardado anterior.</p>
+  <div class="btn-row">
+    <button class="btn" id="downloadRecovery">Descargar datos recuperables</button>
+    <button class="btn danger" id="startFreshStorage">Iniciar almacenamiento nuevo</button>
+  </div>
+</div>
+
+<!-- VIEW 1: MAPA OPERATIVO -->
+<section class="view active" id="view-map">
+  <div class="card map-card">
+    <div class="card-head">
+      <div>
+        <div class="card-title">Mapa operativo</div>
+        <div class="kicker" id="mapSubtitle">Coordenadas WGS84</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <span class="pill" id="mapPortalBadge">0 portales</span>
+        <button class="btn blue" id="enterCompactBtn" style="min-height:34px;padding:6px 10px;font-size:11px" title="Pantalla completa para split-screen">⛶ Compacto</button>
+      </div>
+    </div>
+
+    <div class="segmented map-scope-bar" style="margin-bottom:8px">
+      <button type="button" class="active" data-mapscope="current">Misión actual</button>
+      <button type="button" data-mapscope="all">Todas las misiones</button>
+    </div>
+    <div id="missionColorLegend" class="mission-legend hide"></div>
+
+    <div id="mapWrap">
+      <div id="map" aria-label="Mapa interactivo de portales y enlaces"></div>
+
+      <!-- CONTROLES FLOTANTES EN MODO COMPACTO -->
+      <div class="compact-hud" id="compactHud">
+        <div class="hud-step-info">
+          <div class="hud-step-title" id="hudStepTitle">Sin plan activo</div>
+          <div class="hud-step-sub" id="hudStepSub">Toca un portal para gestionar llaves</div>
+        </div>
+        <button type="button" class="hud-btn done" id="hudCompleteBtn" title="Marcar paso actual como hecho">✓</button>
+        <button type="button" class="hud-btn" id="hudLinkBtn" title="Registrar enlace">↗</button>
+        <button type="button" class="hud-btn" id="hudScopeBtn" title="Alternar misión actual / todas">Misión</button>
+      </div>
+      <button type="button" class="compact-exit" id="exitCompactBtn" aria-label="Salir de modo compacto" title="Cerrar modo compacto">✕</button>
+    </div>
+
+    <!-- BARRA FLOTANTE INFERIOR AL TOCAR UN PORTAL -->
+    <div id="mapPortalBar" class="portal-drawer hide" role="region" aria-label="Acciones rápidas de portal">
+      <div class="drawer-head">
+        <div style="min-width:0;flex:1">
+          <div class="drawer-title" id="drawerPortalTitle">#1 · Portal</div>
+          <div class="drawer-meta" id="drawerPortalMeta">Misión · 39.470000, -0.419000</div>
+        </div>
+        <button type="button" class="drawer-close" id="drawerCloseBtn" aria-label="Cerrar panel">✕</button>
+      </div>
+      <div class="drawer-controls">
+        <div class="key-stepper">
+          <button type="button" class="key-btn" id="drawerKeyMinus">-1</button>
+          <span class="key-count" id="drawerKeyCount">🔑 0</span>
+          <button type="button" class="key-btn" id="drawerKeyPlus">+1</button>
+        </div>
+        <div style="display:flex;gap:6px;flex:1;justify-content:flex-end">
+          <button type="button" class="btn blue" id="drawerLinkBtn" style="min-height:38px;padding:7px 10px;font-size:11px">↗ Enlazar</button>
+          <button type="button" class="btn primary hide" id="drawerSwitchMissionBtn" style="min-height:38px;padding:7px 10px;font-size:11px">Activar misión</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><i class="fieldline"></i>Existentes</span>
+      <span><i style="background:#b78aff"></i>Fields</span>
+      <span><i class="planline"></i>Plan</span>
+      <span><i class="doneLine"></i>Hecho</span>
+      <span><i class="selectedLine"></i>Actual</span>
+    </div>
+    <div class="maptools">
+      <button class="btn" id="fitMap">◎ Ver todos</button>
+      <button class="btn" id="mapAddLink">＋ Enlace</button>
+      <button class="btn" id="undoLink" disabled>↶ Deshacer</button>
+      <button class="btn" id="mapGoCurrent">↗ Actual</button>
+    </div>
+    <p class="fieldtip">Toca cualquier portal para sumar/restar llaves al vuelo desde la barra inferior. Usa <strong>⛶ Compacto</strong> en pantalla dividida para ocultar menús.</p>
+  </div>
+
+  <div class="map-info">
+    <div class="card">
+      <div class="card-head"><div class="card-title">Resumen de misión</div><div class="kicker">Estado</div></div>
+      <div class="stats">
+        <div class="stat"><strong id="statPortals">0</strong><span>Portales</span></div>
+        <div class="stat"><strong id="statLinks">0</strong><span>Existentes</span></div>
+        <div class="stat"><strong id="statFields">0</strong><span>Pasos plan</span></div>
+      </div>
+      <div id="mapStatus" class="status ok" role="status" aria-live="polite">Mapa listo.</div>
+      <div class="btn-row">
+        <button class="btn primary" id="goExecution">▶ Ejecutar plan</button>
+        <button class="btn" id="copySummary">▣ Copiar datos</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VIEW 2: PORTALES Y CATÁLOGO -->
+<section class="view" id="view-portals">
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">Añadir portales (IA o Local)</div>
+      <div class="kicker">WGS84 · Intel / Maps / Texto</div>
+    </div>
+    <p class="small muted">Pega coordenadas limpias, enlaces de Intel/Google Maps o listas de WhatsApp. Puedes extraerlos con tu Worker IA o con el parser offline.</p>
+    <textarea id="bulkCoords" class="text-area" style="min-height:150px" spellcheck="false" autocapitalize="off" placeholder="Ejemplos:
+39.470100, -0.418900
+Fuente de la plaza;39.470100;-0.418900
+22;Otro portal;39.470200;-0.418800;2
+O pega directamente un mensaje de WhatsApp con enlaces y llaves..."></textarea>
+    <div class="segmented" style="margin-top:9px">
+      <button type="button" class="active" data-coordmode="add">Añadir a la misión</button>
+      <button type="button" data-coordmode="replace">Reemplazar portales</button>
+    </div>
+    <div class="btn-row" style="margin-top:10px">
+      <button class="btn purple" id="importCoordsAI">✨ Procesar con IA</button>
+      <button class="btn primary" id="importCoords">Interpretar local</button>
+    </div>
+    <div id="coordImportInfo" class="notice" aria-live="polite">Todavía no se han importado coordenadas en esta sesión.</div>
+  </div>
+
+  <div class="card">
+    <details class="catalog-box" id="catalogDetails">
+      <summary>
+        <span>📚 Catálogo histórico de portales</span>
+        <span class="pill" id="catalogCount">0 guardados</span>
+      </summary>
+      <p class="small muted" style="margin:8px 0">Portales guardados automáticamente de todas tus misiones. Añádelos a la misión actual con un toque.</p>
+      <input id="catalogSearch" class="search" type="search" placeholder="Filtrar catálogo por nombre o coordenadas…">
+      <div id="catalogList" class="list"></div>
+    </details>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">Inventario de portales en misión</div>
+      <span class="pill" id="portalTotal">0</span>
+    </div>
+    <input id="portalSearch" class="search" type="search" placeholder="Buscar por nombre o ID…">
+    <div id="portalList" class="list"></div>
+  </div>
+</section>
+
+<!-- VIEW 3: ENLACES EXISTENTES -->
+<section class="view" id="view-links">
+  <div class="card">
+    <div class="card-head"><div class="card-title">Registrar enlace existente</div><div class="kicker">Restricción real</div></div>
+    <p class="small muted">Indica enlaces ya construidos en el mapa real para que el planificador no los cruce.</p>
+    <div class="formgrid">
+      <div class="field"><label for="linkFrom">Portal A</label><select id="linkFrom"></select></div>
+      <div class="field"><label for="linkTo">Portal B</label><select id="linkTo"></select></div>
+    </div>
+    <button class="btn primary full" id="addExistingLink" style="margin-top:10px">＋ Añadir enlace existente</button>
+  </div>
+  <div class="card">
+    <div class="card-head"><div class="card-title">Enlaces existentes</div><span class="pill" id="existingCount">0</span></div>
+    <div id="existingList" class="list"></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div class="card-title">Cargar varios enlaces existentes</div><div class="kicker">Pegado múltiple</div></div>
+    <textarea id="bulkLinks" class="text-area" placeholder="Un enlace por línea (IDs):
+1;2
+2;5"></textarea>
+    <button class="btn primary full" id="importBulkLinks" style="margin-top:9px">Importar enlaces existentes</button>
+  </div>
+</section>
+
+<!-- VIEW 4: EJECUCIÓN Y PLANIFICADOR GEOMÉTRICO -->
+<section class="view" id="view-execution">
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <div class="card-title">Planificador geométrico automático</div>
+        <div class="kicker">Offline · Sin cruces · Optimización de llaves</div>
+      </div>
+      <span class="pill done">Motor v3</span>
+    </div>
+    <div class="formgrid" style="margin-bottom:9px">
+      <div class="field">
+        <label for="optStrategy">Estrategia</label>
+        <select id="optStrategy">
+          <option value="max-fields" selected>Max-Fields (Triangulación óptima)</option>
+          <option value="fanfield">Fanfield desde ancla con más llaves</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="optMaxOut">Límite enlaces salientes</label>
+        <select id="optMaxOut">
+          <option value="8" selected>8 enlaces salientes</option>
+          <option value="16">16 con SBUL</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn primary full" id="computePlanBtn">⚡ Calcular plan óptimo automáticamente</button>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="card-title">Ejecución de la misión</div><div class="kicker">Modo campo</div></div>
+    <div class="stats">
+      <div class="stat"><strong id="execDone">0</strong><span>Hechos</span></div>
+      <div class="stat"><strong id="execPending">0</strong><span>Pendientes</span></div>
+      <div class="stat"><strong id="execTotal">0</strong><span>Total</span></div>
+    </div>
+    <div class="progress"><i id="execProgress"></i></div>
+    <div class="small muted" id="execProgressText">0 % completado</div>
+  </div>
+
+  <div id="currentStep"></div>
+
+  <div class="card">
+    <div class="card-head"><div class="card-title">Secuencia completa</div><div class="kicker">Orden de construcción</div></div>
+    <div id="planList" class="list"></div>
+    <div class="btn-row" style="margin-top:11px">
+      <button class="btn" id="undoStep">↶ Deshacer último</button>
+      <button class="btn blue" id="copyExecution">▣ Copiar secuencia</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="card-title">Llaves por portal de destino</div><div class="kicker">Inventario estimado</div></div>
+    <div id="keyPlanView" class="list"></div>
+    <p class="hint">Compara las llaves entrantes del plan con tu inventario declarado. Puedes ajustar llaves en el mapa o en la pestaña Portales.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="card-title">Fields previstos</div><div class="kicker">Resultado estratégico</div></div>
+    <div id="fieldsView" class="list"></div>
+    <div class="notice" id="strategyNotesView">Aquí aparecerán las notas y métricas del plan calculado.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="card-title">Cargar plan externo (JSON)</div><div class="kicker">Importación manual</div></div>
+    <textarea id="planJson" class="text-area" placeholder='{"type":"ingress-field-plan","schemaVersion":1,"plan":[{"step":1,"from":3,"to":7,"phase":"Fase 1","keyRequired":true,"fieldsClosed":2,"reason":"Cerrar dos Fields"}]}'></textarea>
+    <label class="checkline"><input id="planImportPortals" type="checkbox"> Actualizar también los portales si el JSON los incluye</label>
+    <button class="btn full" id="importPlan">Validar plan y mostrar vista previa</button>
+    <div id="planPreview" class="preview hide">
+      <strong>Vista previa del plan</strong>
+      <div id="planPreviewInfo" class="small" style="margin-top:6px"></div>
+      <div class="btn-row">
+        <button class="btn primary" id="confirmPlanImport">Confirmar e importar</button>
+        <button class="btn" id="cancelPlanImport">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VIEW 5: MISIONES, WORKER Y RESPALDO -->
+<section class="view" id="view-missions">
+  <div class="card">
+    <div class="card-head"><div class="card-title">Misiones guardadas</div><div class="kicker">Biblioteca local</div></div>
+    <p class="small muted">Cada misión conserva sus portales, llaves, enlaces y plan con un color identificador para la vista multimisión en el mapa.</p>
+    <div id="missionList" class="list"></div>
+    <div class="btn-row" style="margin-top:11px">
+      <button class="btn primary" id="newMission">＋ Nueva misión</button>
+      <button class="btn" id="duplicateMission">Duplicar actual</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">Guardar en carpeta del móvil y respaldo</div>
+      <div class="kicker" id="persistBadge">Verificando persistencia…</div>
+    </div>
+    <button class="btn primary full" id="saveDeviceBackupBtn" style="margin-bottom:8px">💾 Guardar copia en carpeta del móvil</button>
+    <div class="btn-row">
+      <button class="btn" id="exportMission">↓ Descargar JSON</button>
+      <label class="filelabel">↑ Importar respaldo JSON<input id="missionFile" type="file" accept=".json,application/json"></label>
+    </div>
+    <p class="hint" id="persistHint">Tus cambios se guardan automáticamente en IndexedDB y localStorage protegido. Usa «Guardar copia en carpeta del móvil» para enviar el archivo a Samsung Mis Archivos o Drive.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="card-title">Conexión Worker IA (Gemini)</div><div class="kicker">Cloudflare Workers</div></div>
+    <div class="field">
+      <label for="workerUrlInput">URL del Worker</label>
+      <input id="workerUrlInput" type="url" spellcheck="false" autocapitalize="off" placeholder="https://ingress-field-desk-api.dev-pcmaplicaciones.workers.dev/">
+    </div>
+    <div class="btn-row" style="margin-top:9px">
+      <button class="btn" id="saveWorkerUrlBtn">Guardar URL</button>
+      <button class="btn purple" id="testWorkerBtn">⚡ Probar conexión</button>
+    </div>
+    <div id="workerTestStatus" class="notice">Listo para comprobar conexión con el Worker.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="card-title">Exportar datos para análisis externo</div><div class="kicker">Opcional</div></div>
+    <div class="field">
+      <label for="analysisObjective">Objetivo</label>
+      <select id="analysisObjective">
+        <option value="max-fields" selected>Maximizar Fields válidos</option>
+        <option value="balanced">Equilibrar Fields y desplazamientos</option>
+      </select>
+    </div>
+    <button class="btn full" id="exportAnalysis" style="margin-top:9px">↓ Exportar datos JSON</button>
+    <textarea id="analysisPrompt" class="text-area promptbox" style="margin-top:9px" readonly placeholder="Al exportar aparecerán aquí las instrucciones opcionales."></textarea>
+    <button class="btn blue full" id="copyAnalysisPrompt" style="margin-top:8px">▣ Copiar instrucciones</button>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="card-title">Opciones de misión actual</div></div>
+    <div class="field"><label for="renameMission">Nombre de la misión</label><input id="renameMission" placeholder="Nombre de la misión"></div>
+    <div class="btn-row" style="margin-top:9px">
+      <button class="btn" id="saveMissionName">Guardar nombre</button>
+      <button class="btn danger" id="deleteMission">Eliminar misión</button>
+    </div>
+  </div>
+</section>
+
+<nav class="bottomnav" aria-label="Navegación principal">
+  <button class="navbtn active" data-view="map"><span class="navicon">⌖</span>Mapa</button>
+  <button class="navbtn" data-view="portals"><span class="navicon">◎</span>Portales</button>
+  <button class="navbtn" data-view="links"><span class="navicon">↗</span>Enlaces</button>
+  <button class="navbtn" data-view="execution"><span class="navicon">▶</span>Ejecutar</button>
+  <button class="navbtn" data-view="missions"><span class="navicon">▤</span>Misiones</button>
+</nav>
+</div>
+
+<!-- CUSTOM IN-APP DIALOG MODAL (NO NATIVE ALERT/CONFIRM/PROMPT) -->
+<div id="appDialog" class="dialog-backdrop hide" role="dialog" aria-modal="true">
+  <div class="dialog-card">
+    <h3 class="dialog-title" id="dialogTitle">Aviso</h3>
+    <p class="dialog-msg" id="dialogMsg"></p>
+    <div id="dialogInputs" class="formgrid hide" style="margin-bottom:12px"></div>
+    <div class="btn-row" id="dialogActions"></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+'use strict';
+
+// ============================================================================
+// 1. INYECCIÓN DINÁMICA DE MANIFEST PWA (OCULTAR BARRA DE CHROME AL INSTALAR)
+// ============================================================================
+(function injectPwaManifest() {
+  try {
+    const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#09121a"/><circle cx="96" cy="96" r="56" fill="none" stroke="#8be0c1" stroke-width="12"/><polygon points="96,46 138,122 54,122" fill="none" stroke="#8be0c1" stroke-width="10"/><circle cx="96" cy="96" r="10" fill="#ffcf74"/></svg>`;
+    const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+    const manifest = {
+      name: 'Ingress Field Desk',
+      short_name: 'Field Desk',
+      description: 'Planificador táctico de enlaces y Fields para Ingress',
+      start_url: location.href.split('#')[0],
+      display: 'standalone',
+      orientation: 'any',
+      background_color: '#09121a',
+      theme_color: '#0b121a',
+      icons: [
+        { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+        { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+      ]
+    };
+    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = URL.createObjectURL(blob);
+    document.head.appendChild(link);
+  } catch (_) {}
+})();
+
+// ============================================================================
+// 2. CONSTANTES, PALETA DE MISIONES Y ESTADO GLOBAL
+// ============================================================================
+const DEFAULT_PORTALS = [
+  {id:1,name:'Formas',lat:39.470486,lon:-0.419885,keysAvailable:0},
+  {id:2,name:'Parque Infantil Selvático',lat:39.471508,lon:-0.420637,keysAvailable:0},
+  {id:3,name:'Agencia de Lectura Santa Cecilia',lat:39.471388,lon:-0.419772,keysAvailable:0},
+  {id:4,name:'Central de Correos Mislata',lat:39.471505,lon:-0.419095,keysAvailable:0},
+  {id:5,name:'Espacio Municipal de los Mayores',lat:39.471931,lon:-0.418877,keysAvailable:0},
+  {id:6,name:'Placa homenaje al músico',lat:39.473399,lon:-0.418235,keysAvailable:0},
+  {id:7,name:'Falla Cardenal Benlloch',lat:39.472096,lon:-0.417084,keysAvailable:0},
+  {id:8,name:'Parada Mislata',lat:39.473281,lon:-0.416040,keysAvailable:0},
+  {id:9,name:'Mamá y bebé',lat:39.472785,lon:-0.416222,keysAvailable:0},
+  {id:10,name:'Grafiti Falla El Sur',lat:39.470713,lon:-0.419382,keysAvailable:0},
+  {id:11,name:'Panecillo Feliz',lat:39.470903,lon:-0.418919,keysAvailable:0},
+  {id:12,name:'Pío Pío Pajarón',lat:39.470011,lon:-0.419004,keysAvailable:0},
+  {id:13,name:'Circuito de ejercicios',lat:39.469667,lon:-0.418958,keysAvailable:0},
+  {id:14,name:'Parque Lepanto',lat:39.469735,lon:-0.418646,keysAvailable:0},
+  {id:15,name:'Parque Canino Lepanto',lat:39.469491,lon:-0.418251,keysAvailable:0},
+  {id:16,name:'Iglesia Cristiana',lat:39.469674,lon:-0.417988,keysAvailable:0},
+  {id:17,name:'Iglesia Pentecostal',lat:39.469966,lon:-0.417633,keysAvailable:0},
+  {id:18,name:'Pasarela Azul',lat:39.469632,lon:-0.417768,keysAvailable:0},
+  {id:19,name:'Club Ciclista Mislata',lat:39.470614,lon:-0.417929,keysAvailable:0},
+  {id:20,name:'Asociación Islámica',lat:39.470905,lon:-0.417903,keysAvailable:0},
+  {id:21,name:'El Circo',lat:39.470827,lon:-0.417326,keysAvailable:0}
+];
+const DEFAULT_LINKS = [[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[19,20]];
+
+const MISSION_COLORS = ['#8be0c1', '#77b7ff', '#ffcf74', '#ff667d', '#c49bff', '#ff9f5a', '#5ce1e6', '#f48fb1'];
+const STORE = 'ingress-field-desk-mobile-v3';
+const LEGACY_STORES = ['ingress-field-desk-mobile-v2', 'ingress-field-desk-mislata-v3'];
+const RECOVERY_STORE = STORE + '-recovery-v1';
+const CATALOG_STORE = 'ingress-field-desk-catalog-v1';
+const WORKER_STORE = 'ingress-field-desk-worker-url';
+const DEFAULT_WORKER_URL = 'https://ingress-field-desk-api.dev-pcmaplicaciones.workers.dev/';
+const IDB_NAME = 'IngressFieldDeskDB';
+const IDB_STORE = 'appState';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uuid = () => 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const norm = (a, b) => ({from: Math.min(Number(a), Number(b)), to: Math.max(Number(a), Number(b))});
+
+let missions = [];
+let currentId = null;
+let globalCatalog = [];
+let map = null;
+let markers = new Map();
+let layers = null;
+let selectedPortal = null;
+let drawerTarget = null; // { missionId, portalId }
+let linkModeActive = false;
+let coordMode = 'add';
+let mapScope = 'current'; // 'current' | 'all'
+let compactMode = false;
+let activeView = 'map';
+let storageBlocked = false;
+let storageError = '';
+let recoveryRaw = '';
+let pendingPlan = null;
+
+function missionColor(idx) {
+  return MISSION_COLORS[idx % MISSION_COLORS.length];
+}
+
+// ============================================================================
+// 3. DIÁLOGOS PERSONALIZADOS IN-APP (CERO ALERT / CONFIRM / PROMPT NATIVOS)
+// ============================================================================
+function showDialog({title, message = '', inputs = [], buttons = []}) {
+  return new Promise(resolve => {
+    const backdrop = $('appDialog');
+    $('dialogTitle').textContent = title;
+    $('dialogMsg').textContent = message;
+    $('dialogMsg').classList.toggle('hide', !message);
+
+    const inputWrap = $('dialogInputs');
+    inputWrap.replaceChildren();
+    inputWrap.classList.toggle('hide', !inputs.length);
+
+    const refs = {};
+    inputs.forEach(inp => {
+      const box = document.createElement('div');
+      box.className = inp.full ? 'field span2' : 'field';
+      const lbl = document.createElement('label');
+      lbl.textContent = inp.label;
+      const el = document.createElement('input');
+      el.type = inp.type || 'text';
+      el.value = inp.value ?? '';
+      if (inp.placeholder) el.placeholder = inp.placeholder;
+      box.append(lbl, el);
+      inputWrap.append(box);
+      refs[inp.key] = el;
+    });
+
+    const actWrap = $('dialogActions');
+    actWrap.replaceChildren();
+    const finish = val => {
+      backdrop.classList.add('hide');
+      resolve(val);
+    };
+
+    buttons.forEach(btnCfg => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn ' + (btnCfg.cls || '');
+      b.textContent = btnCfg.label;
+      b.addEventListener('click', () => {
+        if (btnCfg.collect) {
+          const out = {};
+          for (const [k, el] of Object.entries(refs)) out[k] = el.value;
+          finish(out);
+        } else {
+          finish(btnCfg.value);
+        }
+      });
+      actWrap.append(b);
+    });
+
+    backdrop.classList.remove('hide');
+  });
+}
+
+const appAlert = (title, message) => showDialog({
+  title,
+  message,
+  buttons: [{label: 'Entendido', cls: 'primary', value: true}]
+});
+
+const appConfirm = (title, message, danger = false) => showDialog({
+  title,
+  message,
+  buttons: [
+    {label: 'Cancelar', value: false},
+    {label: 'Confirmar', cls: danger ? 'danger' : 'primary', value: true}
+  ]
+});
+
+// ============================================================================
+// 4. ALMACENAMIENTO HÍBRIDO PERSISTENTE (localStorage + IndexedDB + Persist)
+// ============================================================================
+function openIdb() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) return reject(new Error('IndexedDB no disponible'));
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbWrite(key, value) {
+  try {
+    const db = await openIdb();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).put(value, key);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch (_) {
+    return false;
+  }
+}
+
+async function idbRead(key) {
+  try {
+    const db = await openIdb();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const req = tx.objectStore(IDB_STORE).get(key);
+      req.onsuccess = () => resolve(req.result ?? null);
+      req.onerror = () => reject(req.error);
+    });
+  } catch (_) {
+    return null;
+  }
+}
+
+async function requestPersistentStorage() {
+  const badge = $('persistBadge');
+  try {
+    if (navigator.storage && navigator.storage.persist) {
+      const granted = await navigator.storage.persist();
+      if (badge) {
+        badge.textContent = granted ? 'Almacenamiento protegido' : 'IndexedDB + Local';
+        badge.className = 'pill ' + (granted ? 'done' : '');
+      }
+    } else if (badge) {
+      badge.textContent = 'Guardado local activo';
+    }
+  } catch (_) {
+    if (badge) badge.textContent = 'Guardado local';
+  }
+}
+
+function getWorkerUrl() {
+  try {
+    return (localStorage.getItem(WORKER_STORE) || DEFAULT_WORKER_URL).trim();
+  } catch (_) {
+    return DEFAULT_WORKER_URL;
+  }
+}
+
+function makeMission(name = 'Mislata · Operación inicial', portals = DEFAULT_PORTALS, existingLinks = DEFAULT_LINKS) {
+  return {
+    id: uuid(),
+    name,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    portals: portals.map(p => ({...p, keysAvailable: Number(p.keysAvailable) || 0})),
+    existingLinks: existingLinks.map(l => Array.isArray(l) ? norm(l[0], l[1]) : norm(l.from, l.to)),
+    plan: [],
+    completedSteps: [],
+    stepStates: {},
+    executionLog: [],
+    linkActionLog: [],
+    keyPlan: [],
+    fields: [],
+    strategyNotes: ''
+  };
+}
+
+function getMission() {
+  return missions.find(m => m.id === currentId) || missions[0];
+}
+
+function validCoords(lat, lon) {
+  return Number.isFinite(lat) && Number.isFinite(lon) && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180;
+}
+
+function normalizePortal(x, i) {
+  return {
+    id: Number(x.id ?? i + 1),
+    name: String(x.name || x.title || `Portal ${i + 1}`).trim(),
+    lat: Number(x.lat),
+    lon: Number(x.lon),
+    keysAvailable: Math.max(0, Math.floor(Number(x.keysAvailable ?? x.keys ?? 0) || 0))
+  };
+}
+
+function normalizeStep(x, i, ids) {
+  const from = Number(x.from ?? x.origin);
+  const to = Number(x.to ?? x.destination);
+  const step = Number(x.step ?? x.order ?? i + 1);
+  if (!ids.has(from) || !ids.has(to) || from === to || !Number.isInteger(step) || step < 1) return null;
+  return {
+    step,
+    from,
+    to,
+    phase: String(x.phase || x.fase || ''),
+    keyRequired: x.keyRequired === undefined ? true : x.keyRequired === true,
+    keyQuantity: Math.max(0, Math.floor(Number(x.keyQuantity ?? (x.keyRequired === false ? 0 : 1)) || 0)),
+    fieldsClosed: x.fieldsClosed ?? x.fields ?? '',
+    reason: String(x.reason || x.motivo || ''),
+    note: String(x.note || '')
+  };
+}
+
+function dedupeLinks(arr) {
+  const seen = new Set();
+  return arr.filter(x => {
+    const p = norm(x.from ?? x.a, x.to ?? x.b);
+    const k = p.from + '-' + p.to;
+    if (p.from === p.to || seen.has(k)) return false;
+    seen.add(k);
+    x.from = p.from;
+    x.to = p.to;
+    return true;
+  });
+}
+
+function sanitizeMission(m) {
+  const raw = Array.isArray(m.portals) ? m.portals : [];
+  const p = raw.map(normalizePortal).filter(x => Number.isInteger(x.id) && x.id > 0 && x.name && validCoords(x.lat, x.lon));
+  const ids = new Set(p.map(x => x.id));
+  if (ids.size !== p.length) throw new Error('La misión contiene IDs de portal duplicados.');
+  const el = dedupeLinks((m.existingLinks || []).map(x => ({from: Number(x.from ?? x.a), to: Number(x.to ?? x.b)})).filter(x => ids.has(x.from) && ids.has(x.to)));
+  const plan = (m.plan || []).map((x, i) => normalizeStep(x, i + 1, ids)).filter(Boolean);
+  const steps = new Set(plan.map(x => x.step));
+  if (steps.size !== plan.length) throw new Error('La misión contiene números de paso duplicados.');
+  const done = (m.completedSteps || []).map(Number).filter(n => steps.has(n));
+  const states = {};
+  for (const [k, v] of Object.entries(m.stepStates || {})) {
+    if (steps.has(Number(k)) && ['done', 'skipped', 'blocked', 'pending'].includes(v)) states[Number(k)] = v;
+  }
+  done.forEach(n => states[n] = 'done');
+  const linkActionLog = Array.isArray(m.linkActionLog) ? m.linkActionLog.filter(x => x && ['add', 'remove'].includes(x.action) && x.link && ids.has(Number(x.link.from)) && ids.has(Number(x.link.to))).slice(-50) : [];
+  return {
+    id: m.id || uuid(),
+    name: String(m.name || m.title || 'Misión importada'),
+    createdAt: m.createdAt || new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    portals: p,
+    existingLinks: el,
+    plan: plan.sort((a, b) => a.step - b.step),
+    completedSteps: [...new Set(done)],
+    stepStates: states,
+    executionLog: Array.isArray(m.executionLog) ? m.executionLog.slice(-200) : [],
+    linkActionLog,
+    keyPlan: Array.isArray(m.keyPlan) ? m.keyPlan : [],
+    fields: Array.isArray(m.fields) ? m.fields : [],
+    strategyNotes: String(m.strategyNotes || '')
+  };
+}
+
+function getStateSnapshot() {
+  return {missions, currentId, globalCatalog, savedAt: new Date().toISOString()};
+}
+
+function saveState() {
+  if (storageBlocked) return false;
+  const m = getMission();
+  if (m) m.updatedAt = new Date().toISOString();
+  const snap = getStateSnapshot();
+  idbWrite('primary', snap);
+  idbWrite('catalog', globalCatalog);
+  try {
+    localStorage.setItem(STORE, JSON.stringify({missions, currentId}));
+    localStorage.setItem(CATALOG_STORE, JSON.stringify(globalCatalog));
+    renderStorageBanner();
+    return true;
+  } catch (e) {
+    storageBlocked = true;
+    storageError = 'El navegador no ha podido guardar en localStorage (almacenamiento lleno o bloqueado). Exporta una copia JSON.';
+    renderStorageBanner();
+    return false;
+  }
+}
+
+async function loadState() {
+  let raw = null;
+  try {
+    raw = localStorage.getItem(STORE);
+    if (!raw) {
+      for (const leg of LEGACY_STORES) {
+        const prev = localStorage.getItem(leg);
+        if (prev) { raw = prev; break; }
+      }
+    }
+  } catch (e) {
+    storageBlocked = true;
+    storageError = 'El navegador no permite acceder al almacenamiento local.';
+    missions = [makeMission('Nueva misión · almacenamiento externo')];
+    currentId = missions[0].id;
+    return;
+  }
+
+  // Cargar catálogo histórico desde localStorage o IndexedDB
+  try {
+    const catRaw = localStorage.getItem(CATALOG_STORE);
+    if (catRaw) globalCatalog = JSON.parse(catRaw) || [];
+    else {
+      const idbCat = await idbRead('catalog');
+      if (Array.isArray(idbCat)) globalCatalog = idbCat;
+    }
+  } catch (_) { globalCatalog = []; }
+
+  if (raw) {
+    try {
+      const d = JSON.parse(raw);
+      if (Array.isArray(d)) {
+        // Migración desde v1 antiguo
+        const m = makeMission();
+        m.existingLinks = d.map(z => norm(z.a, z.b));
+        missions = [m];
+        currentId = m.id;
+      } else if (d && Array.isArray(d.missions)) {
+        missions = d.missions.map(sanitizeMission);
+        if (!missions.length) throw new Error('No se encontraron misiones válidas.');
+        currentId = missions.some(m => m.id === d.currentId) ? d.currentId : missions[0].id;
+      } else {
+        throw new Error('Estructura de almacenamiento no reconocida.');
+      }
+      missions.forEach(m => syncCatalogWithPortals(m.portals));
+      saveState();
+      return;
+    } catch (e) {
+      storageBlocked = true;
+      recoveryRaw = raw;
+      storageError = `No se ha podido leer el guardado anterior: ${e.message}`;
+      try { localStorage.setItem(RECOVERY_STORE, raw); } catch (_) {}
+      missions = [makeMission('Recuperación pendiente · no guardar')];
+      currentId = missions[0].id;
+      return;
+    }
+  }
+
+  // Si localStorage estaba vacío, intentar recuperar desde IndexedDB
+  const idbSnap = await idbRead('primary');
+  if (idbSnap && Array.isArray(idbSnap.missions) && idbSnap.missions.length) {
+    try {
+      missions = idbSnap.missions.map(sanitizeMission);
+      currentId = missions.some(m => m.id === idbSnap.currentId) ? idbSnap.currentId : missions[0].id;
+      if (Array.isArray(idbSnap.globalCatalog)) globalCatalog = idbSnap.globalCatalog;
+      saveState();
+      return;
+    } catch (_) {}
+  }
+
+  const m = makeMission();
+  missions = [m];
+  currentId = m.id;
+  syncCatalogWithPortals(m.portals);
+  saveState();
+}
+
+function setStatus(msg, ok = true) {
+  const el = $('mapStatus');
+  if (!el) return;
+  el.textContent = msg;
+  el.className = 'status ' + (ok === 'error' ? 'error' : ok ? 'ok' : '');
+}
+
+function renderStorageBanner() {
+  const el = $('storageBanner');
+  if (!el) return;
+  if (storageBlocked) {
+    el.classList.remove('hide');
+    $('storageMessage').textContent = storageError || 'Guardado automático bloqueado.';
+  } else {
+    el.classList.add('hide');
+  }
+}
+
+function downloadText(filename, text, mime = 'application/json') {
+  const blob = new Blob([text], {type: mime});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+async function saveBackupToDeviceFolder() {
+  const m = getMission();
+  const payload = {
+    app: 'Ingress Field Desk',
+    type: 'ingress-field-full-backup',
+    schemaVersion: 3,
+    exportedAt: new Date().toISOString(),
+    activeMissionId: currentId,
+    missions: missions.map(x => dataObject(x)),
+    globalCatalog
+  };
+  const jsonStr = JSON.stringify(payload, null, 2);
+  const stamp = new Date().toISOString().slice(0, 10);
+  const safeName = (m.name.replace(/[^a-z0-9áéíóúñ_-]+/gi, '_') || 'Ingress');
+  const filename = `Ingress_FieldDesk_${safeName}_${stamp}.json`;
+
+  try {
+    const file = new File([jsonStr], filename, {type: 'application/json'});
+    if (navigator.canShare && navigator.canShare({files: [file]})) {
+      await navigator.share({
+        title: `Respaldo Field Desk · ${m.name}`,
+        text: 'Copia de seguridad de misiones y portales de Ingress Field Desk.',
+        files: [file]
+      });
+      setStatus('Respaldo enviado al gestor de archivos / compartir del dispositivo.');
+      return;
+    }
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+  }
+
+  downloadText(filename, jsonStr);
+  setStatus(`Archivo descargado en Descargas: ${filename}`);
+}
+
+// ============================================================================
+// 5. CATÁLOGO HISTÓRICO GLOBAL DE PORTALES
+// ============================================================================
+function haversineMeters(lat1, lon1, lat2, lon2) {
+  const R = 6371000;
+  const toRad = d => d * Math.PI / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function syncCatalogWithPortals(portals) {
+  if (!Array.isArray(portals)) return;
+  for (const p of portals) {
+    if (!p || !validCoords(p.lat, p.lon)) continue;
+    const dup = globalCatalog.find(c => haversineMeters(c.lat, c.lon, p.lat, p.lon) < 12);
+    if (!dup) {
+      globalCatalog.push({
+        uid: uuid(),
+        name: String(p.name || 'Portal').trim(),
+        lat: Number(p.lat),
+        lon: Number(p.lon),
+        updatedAt: new Date().toISOString()
+      });
+    } else if (p.name && !/^Portal \d+$/i.test(p.name) && /^Portal \d+$/i.test(dup.name)) {
+      dup.name = p.name.trim();
+      dup.updatedAt = new Date().toISOString();
+    }
+  }
+}
+
+function renderCatalog() {
+  const countEl = $('catalogCount');
+  const listEl = $('catalogList');
+  if (!countEl || !listEl) return;
+  countEl.textContent = `${globalCatalog.length} guardados`;
+  const q = ($('catalogSearch')?.value || '').trim().toLocaleLowerCase('es');
+  const filtered = globalCatalog.filter(c =>
+    c.name.toLocaleLowerCase('es').includes(q) ||
+    `${c.lat.toFixed(5)}, ${c.lon.toFixed(5)}`.includes(q)
+  );
+  listEl.replaceChildren();
+  if (!filtered.length) {
+    listEl.innerHTML = '<div class="empty">No hay portales en el catálogo con ese filtro.</div>';
+    return;
+  }
+  const m = getMission();
+  filtered.slice(0, 60).forEach(c => {
+    const inMission = m.portals.some(p => haversineMeters(p.lat, p.lon, c.lat, c.lon) < 12);
+    const row = document.createElement('div');
+    row.className = 'portal-card';
+    row.innerHTML = `
+      <div class="portal-card-top">
+        <span class="num" style="border-color:rgba(196,155,255,.35);color:#dec8ff;background:rgba(196,155,255,.1)">★</span>
+        <div class="rowmain">
+          <div class="rowtitle">${esc(c.name)}</div>
+          <div class="rowsub">${c.lat.toFixed(6)}, ${c.lon.toFixed(6)}</div>
+        </div>
+      </div>
+      <div class="portal-card-bottom">
+        <span class="pill ${inMission ? 'done' : ''}">${inMission ? 'Ya en misión' : 'Disponible'}</span>
+        <div class="portal-actions">
+          <button type="button" class="btn primary" style="min-height:34px;padding:5px 11px;font-size:11px" ${inMission ? 'disabled' : ''}>＋ Añadir</button>
+          <button type="button" class="iconbtn remove" style="width:34px;height:34px" title="Borrar del catálogo">×</button>
+        </div>
+      </div>
+    `;
+    const [addBtn, delBtn] = row.querySelectorAll('button');
+    addBtn.addEventListener('click', () => {
+      const nextId = Math.max(0, ...m.portals.map(p => p.id)) + 1;
+      m.portals.push({id: nextId, name: c.name, lat: c.lat, lon: c.lon, keysAvailable: 0});
+      saveState();
+      renderAll();
+      setStatus(`Portal «${c.name}» (#${nextId}) añadido desde el catálogo.`);
+    });
+    delBtn.addEventListener('click', () => {
+      globalCatalog = globalCatalog.filter(x => x.uid !== c.uid);
+      saveState();
+      renderCatalog();
+    });
+    listEl.append(row);
+  });
+}
+
+// ============================================================================
+// 6. MODO COMPACTO, BARRA FLOTANTE DE PORTAL Y MAPA MULTIMISIÓN
+// ============================================================================
+function setCompactMode(enabled) {
+  compactMode = Boolean(enabled);
+  document.body.classList.toggle('compact-mode', compactMode);
+  if (compactMode) {
+    if (map) map.closePopup();
+    if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
+    updateCompactHud();
+  } else {
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+  setTimeout(() => {
+    if (map) map.invalidateSize({pan: false});
+  }, 180);
+}
+
+function updateCompactHud() {
+  const m = getMission();
+  const step = nextStep(m);
+  const titleEl = $('hudStepTitle');
+  const subEl = $('hudStepSub');
+  const doneBtn = $('hudCompleteBtn');
+  const linkBtn = $('hudLinkBtn');
+  const scopeBtn = $('hudScopeBtn');
+  if (!titleEl) return;
+
+  if (step) {
+    const a = getPortal(step.from, m);
+    const b = getPortal(step.to, m);
+    titleEl.textContent = `Paso ${step.step}/${m.plan.length}: ${step.from} → ${step.to}`;
+    subEl.textContent = `${a?.name || step.from} → ${b?.name || step.to}`;
+    doneBtn.disabled = false;
+  } else if (m.plan.length > 0) {
+    titleEl.textContent = 'Plan completado';
+    subEl.textContent = `${m.completedSteps.length}/${m.plan.length} realizados`;
+    doneBtn.disabled = true;
+  } else {
+    titleEl.textContent = m.name;
+    subEl.textContent = 'Toca un portal para sumar/restar llaves';
+    doneBtn.disabled = true;
+  }
+
+  linkBtn.classList.toggle('gold', linkModeActive);
+  scopeBtn.textContent = mapScope === 'all' ? 'Todas' : 'Actual';
+  scopeBtn.classList.toggle('gold', mapScope === 'all');
+}
+
+function openPortalDrawer(missionId, portalId) {
+  const m = missions.find(x => x.id === missionId);
+  const p = m?.portals.find(x => x.id === portalId);
+  if (!m || !p) return;
+  drawerTarget = {missionId: m.id, portalId: p.id};
+
+  const mIdx = missions.findIndex(x => x.id === m.id);
+  const color = missionColor(mIdx);
+  const isCurrentMission = m.id === currentId;
+
+  $('drawerPortalTitle').innerHTML = `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${color};margin-right:6px"></span>#${p.id} · ${esc(p.name)}`;
+  $('drawerPortalMeta').textContent = `${m.name} · ${p.lat.toFixed(6)}, ${p.lon.toFixed(6)}`;
+  $('drawerKeyCount').textContent = `🔑 ${p.keysAvailable || 0}`;
+
+  const linkBtn = $('drawerLinkBtn');
+  const switchBtn = $('drawerSwitchMissionBtn');
+  linkBtn.classList.toggle('hide', !isCurrentMission);
+  switchBtn.classList.toggle('hide', isCurrentMission);
+
+  $('mapPortalBar').classList.remove('hide');
+}
+
+function closePortalDrawer() {
+  drawerTarget = null;
+  $('mapPortalBar').classList.add('hide');
+}
+
+function adjustPortalKeys(missionId, portalId, delta) {
+  const m = missions.find(x => x.id === missionId);
+  const p = m?.portals.find(x => x.id === portalId);
+  if (!m || !p) return;
+  p.keysAvailable = Math.max(0, (Number(p.keysAvailable) || 0) + delta);
+  saveState();
+  if (drawerTarget && drawerTarget.missionId === missionId && drawerTarget.portalId === portalId) {
+    $('drawerKeyCount').textContent = `🔑 ${p.keysAvailable}`;
+  }
+  renderPortals();
+  renderExecution();
+  renderMap();
+}
+
+function initMap() {
+  if (!window.L) {
+    $('map').innerHTML = '<div style="padding:18px;color:#213747;font-weight:700">No se ha podido cargar Leaflet. Comprueba Internet. Los datos se conservan localmente.</div>';
+    return;
+  }
+  map = L.map('map', {zoomControl: true, preferCanvas: true}).setView([39.471, -0.4187], 16);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 20,
+    attribution: '© OpenStreetMap'
+  }).addTo(map);
+  layers = L.layerGroup().addTo(map);
+  renderMap();
+  fitMap();
+}
+
+function iconFor(id, color = '#8be0c1', sel = false, isOtherMission = false) {
+  return L.divIcon({
+    className: 'portal-marker' + (sel ? ' selected' : '') + (isOtherMission ? ' other-mission' : ''),
+    html: `<div style="--mcolor:${color}">${esc(id)}</div>`,
+    iconSize: [29, 29],
+    iconAnchor: [14, 14]
+  });
+}
+
+function stateOf(step, m = getMission()) {
+  const saved = m.stepStates?.[step];
+  return saved || ((m.completedSteps || []).includes(step) ? 'done' : 'pending');
+}
+
+function getPortal(id, m = getMission()) {
+  return m?.portals.find(p => p.id === Number(id));
+}
+
+function renderMissionLegend() {
+  const legend = $('missionColorLegend');
+  if (!legend) return;
+  if (mapScope !== 'all') {
+    legend.classList.add('hide');
+    return;
+  }
+  legend.classList.remove('hide');
+  legend.replaceChildren();
+  missions.forEach((m, idx) => {
+    const chip = document.createElement('span');
+    chip.className = 'm-chip';
+    chip.innerHTML = `<i style="background:${missionColor(idx)}"></i>${esc(m.name)} (${m.portals.length})`;
+    legend.append(chip);
+  });
+}
+
+function renderMap() {
+  const activeM = getMission();
+  if (!map || !activeM || !window.L || !layers) return;
+  layers.clearLayers();
+  markers.clear();
+  renderMissionLegend();
+
+  const missionsToDraw = mapScope === 'all' ? missions : [activeM];
+  let totalVisiblePortals = 0;
+
+  missionsToDraw.forEach(m => {
+    const mIdx = missions.findIndex(x => x.id === m.id);
+    const mColor = missionColor(mIdx);
+    const isCurrent = m.id === activeM.id;
+
+    // 1. Fields
+    (m.fields || []).forEach((f, i) => {
+      if (!Array.isArray(f.portals) || f.portals.length < 3) return;
+      const pts = f.portals.map(id => getPortal(id, m)).filter(Boolean);
+      if (pts.length === f.portals.length) {
+        const poly = L.polygon(pts.map(p => [p.lat, p.lon]), {
+          color: isCurrent ? '#b78aff' : mColor,
+          weight: isCurrent ? 2 : 1.5,
+          opacity: isCurrent ? .82 : .45,
+          fillColor: isCurrent ? '#b78aff' : mColor,
+          fillOpacity: isCurrent ? .09 : .05,
+          interactive: false
+        }).addTo(layers);
+        poly.bindTooltip(`${m.name} · Field ${f.name || i + 1}`);
+      }
+    });
+
+    // 2. Plan links
+    m.plan.forEach(step => {
+      const st = stateOf(step.step, m);
+      const active = isCurrent && nextStep(m)?.step === step.step;
+      const color = !isCurrent
+        ? mColor
+        : st === 'done' ? '#76d6a5'
+        : st === 'blocked' ? '#ff8b57'
+        : st === 'skipped' ? '#95a2ad'
+        : active ? '#ffcf74'
+        : '#77b7ff';
+      drawLine(step.from, step.to, color, active ? 6 : (isCurrent ? 4 : 2.5), active ? 1 : (isCurrent ? .72 : .45), `${m.name} · Plan ${step.step}`, m);
+    });
+
+    // 3. Existing links
+    m.existingLinks.forEach(link => {
+      if (isCurrent) {
+        drawExistingLink(link, m);
+      } else {
+        drawLine(link.from, link.to, mColor, 3, .65, `${m.name} · Existente ${link.from}↔${link.to}`, m);
+      }
+    });
+
+    // 4. Portal markers
+    m.portals.forEach(p => {
+      totalVisiblePortals++;
+      const isSelected = isCurrent && p.id === selectedPortal;
+      const marker = L.marker([p.lat, p.lon], {
+        icon: iconFor(p.id, isCurrent ? '#8be0c1' : mColor, isSelected, !isCurrent),
+        title: `${m.name} · ${p.id} · ${p.name}`,
+        keyboard: true,
+        zIndexOffset: isCurrent ? 1000 : 500
+      }).addTo(layers);
+
+      if (!compactMode) {
+        const popupEl = document.createElement('div');
+        popupEl.innerHTML = `
+          <strong>${p.id} · ${esc(p.name)}</strong><br>
+          <span style="color:#91a7b5;font-size:10px">${esc(m.name)}</span><br>
+          <span>${p.lat.toFixed(6)}, ${p.lon.toFixed(6)}</span><br>
+          Llaves disponibles: <strong data-popup-keys>${p.keysAvailable || 0}</strong>
+          <div class="popup-key-row">
+            <button type="button" class="popup-key-btn" data-kdelta="-1">-1 Llave</button>
+            <button type="button" class="popup-key-btn" data-kdelta="1">+1 Llave</button>
+          </div>
+        `;
+        popupEl.querySelectorAll('[data-kdelta]').forEach(btn => {
+          btn.addEventListener('click', e => {
+            e.stopPropagation();
+            adjustPortalKeys(m.id, p.id, Number(btn.dataset.kdelta));
+            const countSpan = popupEl.querySelector('[data-popup-keys]');
+            if (countSpan) countSpan.textContent = p.keysAvailable || 0;
+          });
+        });
+        marker.bindPopup(popupEl);
+      }
+
+      marker.on('click', () => onMapPortal(m.id, p.id));
+      if (isCurrent) markers.set(p.id, marker);
+    });
+  });
+
+  $('mapPortalBadge').textContent = mapScope === 'all'
+    ? `${totalVisiblePortals} portales (${missions.length} misiones)`
+    : `${activeM.portals.length} portales`;
+  $('statPortals').textContent = activeM.portals.length;
+  $('statLinks').textContent = activeM.existingLinks.length;
+  $('statFields').textContent = activeM.plan.length;
+  $('mapSubtitle').textContent = mapScope === 'all' ? `Vista global · Activa: ${activeM.name}` : activeM.name;
+
+  const undo = $('undoLink');
+  if (undo) undo.disabled = !(activeM.linkActionLog && activeM.linkActionLog.length);
+  updateLinkModeButton();
+  updateCompactHud();
+}
+
+function drawLine(a, b, color, weight, opacity, tip, m = getMission()) {
+  const p1 = getPortal(a, m), p2 = getPortal(b, m);
+  if (!p1 || !p2) return;
+  const line = L.polyline([[p1.lat, p1.lon], [p2.lat, p2.lon]], {
+    color, weight, opacity, interactive: false
+  }).addTo(layers);
+  line.bindTooltip(tip);
+}
+
+function drawExistingLink(link, m = getMission()) {
+  const p1 = getPortal(link.from, m), p2 = getPortal(link.to, m);
+  if (!p1 || !p2) return;
+  const points = [[p1.lat, p1.lon], [p2.lat, p2.lon]];
+  const title = `Existente · ${link.from} ↔ ${link.to}`;
+  const hit = L.polyline(points, {
+    color: '#ed536d',
+    weight: 24,
+    opacity: .015,
+    interactive: true,
+    bubblingMouseEvents: false
+  }).addTo(layers);
+  hit.bindPopup(`<strong>${esc(title)}</strong><p class="link-popup-copy">Este enlace ya está registrado como construido.</p><button type="button" class="link-popup-remove" data-remove-existing="1">Eliminar enlace existente</button>`, {
+    closeButton: true,
+    autoPan: true
+  });
+  hit.on('popupopen', event => {
+    const btn = event.popup.getElement()?.querySelector('[data-remove-existing]');
+    if (btn) btn.addEventListener('click', () => {
+      map.closePopup();
+      removeExisting(link.from, link.to);
+    });
+  });
+  const visible = L.polyline(points, {
+    color: '#ed536d',
+    weight: 4,
+    opacity: .96,
+    interactive: false
+  }).addTo(layers);
+  visible.bindTooltip(title);
+}
+
+function updateLinkModeButton() {
+  const b = $('mapAddLink');
+  if (!b) return;
+  b.textContent = linkModeActive ? 'Cancelar' : '＋ Enlace';
+  b.classList.toggle('gold', linkModeActive);
+}
+
+function toggleLinkMode() {
+  if (linkModeActive) {
+    linkModeActive = false;
+    selectedPortal = null;
+    renderMap();
+    setStatus('Registro de enlace cancelado.');
+    return;
+  }
+  if (getMission().portals.length < 2) {
+    setStatus('Necesitas al menos dos portales para registrar un enlace.', false);
+    return;
+  }
+  linkModeActive = true;
+  selectedPortal = null;
+  renderMap();
+  setStatus('Modo enlace activado: toca origen y destino en la misión actual.', false);
+}
+
+function onMapPortal(missionId, id) {
+  openPortalDrawer(missionId, id);
+
+  if (missionId !== currentId) {
+    setStatus('Portal de otra misión seleccionado. Pulsa «Activar misión» en la barra inferior para operar sobre ella.', false);
+    return;
+  }
+
+  if (!linkModeActive) {
+    if (!compactMode) markers.get(id)?.openPopup();
+    setStatus(`Portal ${id} seleccionado. Ajusta llaves o pulsa «Enlazar».`);
+    return;
+  }
+
+  if (selectedPortal === null) {
+    selectedPortal = id;
+    renderMap();
+    setStatus(`Origen ${id} seleccionado. Ahora toca el portal de destino.`, false);
+    return;
+  }
+
+  if (selectedPortal === id) {
+    selectedPortal = null;
+    linkModeActive = false;
+    renderMap();
+    setStatus('Registro de enlace cancelado.');
+    return;
+  }
+
+  const from = selectedPortal;
+  selectedPortal = null;
+  linkModeActive = false;
+  renderMap();
+  addExisting(from, id);
+}
+
+function recordLinkAction(action, link) {
+  const m = getMission();
+  m.linkActionLog = m.linkActionLog || [];
+  m.linkActionLog.push({action, link: {from: link.from, to: link.to}, at: new Date().toISOString()});
+  m.linkActionLog = m.linkActionLog.slice(-50);
+}
+
+function addExisting(a, b) {
+  const m = getMission();
+  if (Number(a) === Number(b)) return setStatus('Elige dos portales diferentes.', false);
+  const x = norm(a, b);
+  if (!getPortal(x.from) || !getPortal(x.to)) return setStatus('El enlace hace referencia a un portal inexistente.', false);
+  if (m.existingLinks.some(y => y.from === x.from && y.to === x.to)) return setStatus('Ese enlace ya está registrado.', false);
+  m.existingLinks.push(x);
+  recordLinkAction('add', x);
+  saveState();
+  renderAll();
+  setStatus(`Enlace existente añadido: ${x.from} ↔ ${x.to}.`);
+}
+
+function removeExisting(a, b) {
+  const m = getMission(), x = norm(a, b), before = m.existingLinks.length;
+  m.existingLinks = m.existingLinks.filter(y => y.from !== x.from || y.to !== x.to);
+  if (before === m.existingLinks.length) return setStatus('Ese enlace ya no está en la lista.', false);
+  linkModeActive = false;
+  selectedPortal = null;
+  recordLinkAction('remove', x);
+  saveState();
+  renderAll();
+  setStatus(`Enlace ${x.from} ↔ ${x.to} eliminado.`);
+}
+
+function undoLinkAction() {
+  const m = getMission(), action = m.linkActionLog?.pop();
+  if (!action) return setStatus('No hay ninguna acción de enlace que deshacer.', false);
+  linkModeActive = false;
+  selectedPortal = null;
+  const x = norm(action.link.from, action.link.to);
+  if (action.action === 'add') {
+    m.existingLinks = m.existingLinks.filter(y => y.from !== x.from || y.to !== x.to);
+    setStatus(`Alta revertida: enlace ${x.from} ↔ ${x.to} eliminado.`);
+  } else {
+    if (!getPortal(x.from) || !getPortal(x.to)) {
+      m.linkActionLog.push(action);
+      return setStatus('No se puede recuperar el enlace porque falta uno de sus portales.', false);
+    }
+    if (!m.existingLinks.some(y => y.from === x.from && y.to === x.to)) m.existingLinks.push(x);
+    setStatus(`Eliminación revertida: enlace ${x.from} ↔ ${x.to} recuperado.`);
+  }
+  saveState();
+  renderAll();
+}
+
+// ============================================================================
+// 7. IMPORTACIÓN DE PORTALES (CLOUDFLARE WORKER IA + PARSER LOCAL OFFLINE)
+// ============================================================================
+async function importPortalsWithAI() {
+  const raw = $('bulkCoords').value.trim();
+  if (!raw) return setStatus('Pega primero texto o coordenadas para enviar a la IA.', false);
+
+  const workerUrl = getWorkerUrl();
+  if (!workerUrl) {
+    await appAlert('Falta URL del Worker', 'Configura primero la URL de tu Cloudflare Worker en la pestaña Misiones.');
+    return;
+  }
+
+  const btn = $('importCoordsAI');
+  btn.disabled = true;
+  btn.textContent = '⏳ Analizando con IA…';
+  $('coordImportInfo').textContent = 'Enviando texto al Worker de Gemini…';
+
+  try {
+    const res = await fetch(workerUrl, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({text: raw})
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data?.error || `Error HTTP ${res.status}`);
+    if (!Array.isArray(data?.portals) || !data.portals.length) {
+      throw new Error('La IA no detectó ningún portal con coordenadas válidas en el texto.');
+    }
+
+    const m = getMission();
+    if (coordMode === 'replace') {
+      const ok = await appConfirm(
+        'Reemplazar portales',
+        `Vas a reemplazar los ${m.portals.length} portales actuales por ${data.portals.length} portales nuevos y borrar enlaces y plan. ¿Continuar?`,
+        true
+      );
+      if (!ok) return;
+      m.portals = [];
+      m.existingLinks = [];
+      m.plan = [];
+      m.completedSteps = [];
+      m.stepStates = {};
+      m.executionLog = [];
+      m.linkActionLog = [];
+      m.keyPlan = [];
+      m.fields = [];
+      m.strategyNotes = '';
+    }
+
+    let nextId = Math.max(0, ...m.portals.map(p => p.id)) + 1;
+    const added = [];
+    for (const item of data.portals) {
+      const lat = Number(item.lat);
+      const lon = Number(item.lon);
+      if (!validCoords(lat, lon)) continue;
+      const portal = {
+        id: nextId++,
+        name: String(item.name || `Portal ${nextId - 1}`).trim(),
+        lat,
+        lon,
+        keysAvailable: Math.max(0, Math.floor(Number(item.keysAvailable) || 0))
+      };
+      m.portals.push(portal);
+      added.push(portal);
+    }
+
+    if (!added.length) throw new Error('Ninguna de las coordenadas devueltas era válida.');
+
+    syncCatalogWithPortals(added);
+    if (coordMode === 'replace') {
+      coordMode = 'add';
+      document.querySelectorAll('[data-coordmode]').forEach(b => b.classList.toggle('active', b.dataset.coordmode === 'add'));
+    }
+    saveState();
+    renderAll();
+    $('bulkCoords').value = '';
+    $('coordImportInfo').textContent = `IA completada: ${added.length} portal(es) importado(s) y guardados en el catálogo histórico.`;
+    showView('map');
+    setTimeout(() => { if (map) { map.invalidateSize({pan: false}); fitMap(added); } }, 260);
+    setStatus(`${added.length} portal(es) extraídos con IA.`);
+  } catch (err) {
+    $('coordImportInfo').textContent = `Error en Worker IA: ${err.message}`;
+    setStatus(`Error IA: ${err.message}`, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '✨ Procesar con IA';
+  }
+}
+
+function isNumeric(x) { return /^-?\d+(?:[.,]\d+)?$/.test(String(x).trim()); }
+function numberValue(x) { const t = String(x ?? '').trim(); return Number(t.replace(/^(-?\d+),(\d+)$/, '$1.$2')); }
+
+function parseCoordinateLine(line, nextId) {
+  let s = String(line || '').trim().replace(/^[•*\-]+\s*/, '');
+  if (!s || /^\s*(#|\/\/)/.test(s)) return null;
+  let id = null, name = '', lat = NaN, lon = NaN, keysAvailable = 0;
+  const parts = s.split(/[;\t|]/).map(x => x.trim()).filter((x, i, a) => !(x === '' && i === a.length - 1));
+  if (parts.length === 2 && isNumeric(parts[0]) && isNumeric(parts[1])) {
+    lat = numberValue(parts[0]); lon = numberValue(parts[1]);
+  } else if (parts.length >= 4 && /^\d+$/.test(parts[0]) && !isNumeric(parts[1]) && isNumeric(parts[2]) && isNumeric(parts[3])) {
+    id = Number(parts[0]); name = parts[1]; lat = numberValue(parts[2]); lon = numberValue(parts[3]);
+    if (parts[4] !== undefined && parts[4] !== '') keysAvailable = numberValue(parts[4]);
+  } else if (parts.length === 3 && /^\d+$/.test(parts[0]) && isNumeric(parts[1]) && isNumeric(parts[2])) {
+    id = Number(parts[0]); lat = numberValue(parts[1]); lon = numberValue(parts[2]);
+  } else if (parts.length >= 3 && isNumeric(parts[1]) && isNumeric(parts[2])) {
+    name = parts[0]; lat = numberValue(parts[1]); lon = numberValue(parts[2]);
+    if (parts[3] !== undefined && parts[3] !== '') keysAvailable = numberValue(parts[3]);
+  } else {
+    let match = s.match(/!3d(-?\d{1,3}(?:\.\d+)?)!4d(-?\d{1,3}(?:\.\d+)?)/i) || s.match(/pll=(-?\d{1,3}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)/i);
+    let matchIndex = 0;
+    if (!match) {
+      const re = /(-?\d{1,3}(?:[.,]\d+)?)\s*(?:,|;|\s)\s*(-?\d{1,3}(?:[.,]\d+)?)/g;
+      let candidate;
+      while ((candidate = re.exec(s)) !== null) {
+        const a = numberValue(candidate[1]), b = numberValue(candidate[2]);
+        if (validCoords(a, b) || validCoords(b, a)) { match = candidate; matchIndex = candidate.index; break; }
+      }
+    }
+    if (!match) return {error: `No encuentro un par de coordenadas reconocible en: ${s}`};
+    lat = numberValue(match[1]); lon = numberValue(match[2]);
+    if (!validCoords(lat, lon) && validCoords(lon, lat)) [lat, lon] = [lon, lat];
+    let prefix = matchIndex ? s.slice(0, matchIndex) : '';
+    prefix = prefix.replace(/https?:\/\/\S+/gi, '').replace(/[|,;:@\-–—]+\s*$/, '').trim();
+    const idMatch = prefix.match(/^#?(\d+)\s*[.)\-:]\s*(.*)$/);
+    if (idMatch) { id = Number(idMatch[1]); name = idMatch[2].trim(); } else name = prefix;
+  }
+  if (!validCoords(lat, lon) && validCoords(lon, lat)) [lat, lon] = [lon, lat];
+  if (!Number.isInteger(keysAvailable) || keysAvailable < 0) return {error: `Número de llaves no válido: ${s}`};
+  if (!validCoords(lat, lon)) return {error: `Coordenadas fuera de rango o no válidas: ${s}`};
+  if (id !== null && (!Number.isInteger(id) || id < 1)) return {error: `ID de portal no válido: ${s}`};
+  if (!name) name = `Portal ${id || nextId}`;
+  return {id: id || nextId, name: name.trim(), lat, lon, keysAvailable};
+}
+
+async function importCoordinates() {
+  const raw = $('bulkCoords').value.trim();
+  if (!raw) return setStatus('Pega primero las coordenadas.', false);
+  const m = getMission(), lines = raw.split(/\r?\n/), parsed = [], errors = [], seenIds = new Set(), baseIds = new Set(m.portals.map(p => p.id));
+  let next = coordMode === 'replace' ? 1 : Math.max(0, ...m.portals.map(p => p.id)) + 1;
+  lines.forEach((line, i) => {
+    if (!line.trim() || /^\s*(#|\/\/)/.test(line)) return;
+    const p = parseCoordinateLine(line, next);
+    if (p?.error) { errors.push(`Línea ${i + 1}: ${p.error}`); return; }
+    if (!p) return;
+    if (seenIds.has(p.id)) { errors.push(`Línea ${i + 1}: ID repetido en el pegado (${p.id}).`); return; }
+    seenIds.add(p.id);
+    parsed.push(p);
+    next = Math.max(next, p.id + 1);
+  });
+  if (errors.length) {
+    $('coordImportInfo').textContent = `No se ha importado nada. Hay ${errors.length} línea(s) que corregir: ${errors.join(' · ')}`;
+    return setStatus(`No se importó nada: ${errors.length} error(es).`, 'error');
+  }
+  if (!parsed.length) {
+    $('coordImportInfo').textContent = 'No se detectó ninguna coordenada válida.';
+    return setStatus('No se detectaron coordenadas válidas.', false);
+  }
+  if (coordMode === 'add') {
+    const conflicts = parsed.filter(p => baseIds.has(p.id));
+    if (conflicts.length) {
+      const desc = conflicts.map(p => `${p.id} (${p.name})`).join(', ');
+      $('coordImportInfo').textContent = `No se ha importado nada. IDs ya existentes: ${desc}.`;
+      return setStatus(`Hay IDs que ya existen: ${desc}.`, false);
+    }
+  }
+  if (coordMode === 'replace') {
+    const ok = await appConfirm('Reemplazar portales', `Vas a reemplazar los ${m.portals.length} portales por ${parsed.length} portales nuevos y borrar enlaces y plan. ¿Continuar?`, true);
+    if (!ok) return;
+    m.portals = parsed; m.existingLinks = []; m.plan = []; m.completedSteps = []; m.stepStates = {}; m.executionLog = []; m.linkActionLog = []; m.keyPlan = []; m.fields = []; m.strategyNotes = '';
+    coordMode = 'add';
+    document.querySelectorAll('[data-coordmode]').forEach(b => b.classList.toggle('active', b.dataset.coordmode === 'add'));
+  } else {
+    m.portals.push(...parsed);
+  }
+  syncCatalogWithPortals(parsed);
+  selectedPortal = null; linkModeActive = false;
+  saveState(); renderAll(); $('bulkCoords').value = '';
+  $('coordImportInfo').textContent = `Correcto: ${parsed.length} portal(es) interpretado(s).`;
+  showView('map');
+  setTimeout(() => { if (map) { map.invalidateSize({pan: false}); fitMap(parsed); } }, 260);
+  setStatus(`${parsed.length} portal(es) incorporado(s).`);
+}
+
+// ============================================================================
+// 8. PLANIFICADOR GEOMÉTRICO DETERMINISTA OFFLINE (SIN CRUCES + LLAVES)
+// ============================================================================
+function projectPortals(portals) {
+  const lat0 = portals.reduce((s, p) => s + p.lat, 0) / portals.length;
+  const lon0 = portals.reduce((s, p) => s + p.lon, 0) / portals.length;
+  const cosLat = Math.cos(lat0 * Math.PI / 180);
+  const R = 6371000;
+  const mapPts = new Map();
+  portals.forEach(p => {
+    mapPts.set(p.id, {
+      id: p.id,
+      x: (p.lon - lon0) * (Math.PI / 180) * R * cosLat,
+      y: (p.lat - lat0) * (Math.PI / 180) * R
+    });
+  });
+  return mapPts;
+}
+
+function orient2D(a, b, c) {
+  return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+}
+
+function onSegment2D(a, b, c) {
+  return Math.min(a.x, b.x) - 1e-7 <= c.x && c.x <= Math.max(a.x, b.x) + 1e-7 &&
+         Math.min(a.y, b.y) - 1e-7 <= c.y && c.y <= Math.max(a.y, b.y) + 1e-7;
+}
+
+function segmentsIntersect2D(a, b, c, d) {
+  if (a.id === c.id || a.id === d.id || b.id === c.id || b.id === d.id) return false;
+  const o1 = orient2D(a, b, c);
+  const o2 = orient2D(a, b, d);
+  const o3 = orient2D(c, d, a);
+  const o4 = orient2D(c, d, b);
+  if (((o1 > 1e-7 && o2 < -1e-7) || (o1 < -1e-7 && o2 > 1e-7)) &&
+      ((o3 > 1e-7 && o4 < -1e-7) || (o3 < -1e-7 && o4 > 1e-7))) return true;
+  if (Math.abs(o1) <= 1e-7 && onSegment2D(a, b, c)) return true;
+  if (Math.abs(o2) <= 1e-7 && onSegment2D(a, b, d)) return true;
+  if (Math.abs(o3) <= 1e-7 && onSegment2D(c, d, a)) return true;
+  if (Math.abs(o4) <= 1e-7 && onSegment2D(c, d, b)) return true;
+  return false;
+}
+
+function pointInTriangle2D(p, a, b, c) {
+  if (p.id === a.id || p.id === b.id || p.id === c.id) return false;
+  const d1 = orient2D(p, a, b);
+  const d2 = orient2D(p, b, c);
+  const d3 = orient2D(p, c, a);
+  const hasNeg = (d1 < -1e-6) || (d2 < -1e-6) || (d3 < -1e-6);
+  const hasPos = (d1 > 1e-6) || (d2 > 1e-6) || (d3 > 1e-6);
+  return !(hasNeg && hasPos);
+}
+
+async function computeOptimalPlan() {
+  const m = getMission();
+  if (m.portals.length < 3) {
+    await appAlert('Portales insuficientes', 'Necesitas al menos 3 portales en la misión para calcular enlaces y Fields.');
+    return;
+  }
+
+  const strategy = $('optStrategy').value;
+  const maxOut = Number($('optMaxOut').value) || 8;
+  const pts = projectPortals(m.portals);
+  const ids = m.portals.map(p => p.id);
+  const keyMap = new Map(m.portals.map(p => [p.id, p.keysAvailable || 0]));
+
+  const existingSet = new Set(m.existingLinks.map(l => `${Math.min(l.from, l.to)}-${Math.max(l.from, l.to)}`));
+  const activeEdges = m.existingLinks.map(l => norm(l.from, l.to));
+
+  const crossesAny = (u, v) => {
+    const pu = pts.get(u), pv = pts.get(v);
+    for (const e of activeEdges) {
+      if (segmentsIntersect2D(pu, pv, pts.get(e.from), pts.get(e.to))) return true;
+    }
+    return false;
+  };
+
+  // Identificar ancla principal si es Fanfield
+  let anchorId = ids[0];
+  if (strategy === 'fanfield') {
+    anchorId = [...ids].sort((a, b) => (keyMap.get(b) - keyMap.get(a)) || (a - b))[0];
+  }
+
+  // Generar candidatos válidos
+  const candidates = [];
+  for (let i = 0; i < ids.length; i++) {
+    for (let j = i + 1; j < ids.length; j++) {
+      const u = ids[i], v = ids[j];
+      const k = `${u}-${v}`;
+      if (existingSet.has(k)) continue;
+      const dist = Math.hypot(pts.get(u).x - pts.get(v).x, pts.get(u).y - pts.get(v).y);
+      const keysSum = (keyMap.get(u) || 0) + (keyMap.get(v) || 0);
+      const touchesAnchor = (u === anchorId || v === anchorId) ? 1 : 0;
+      candidates.push({u, v, k, dist, keysSum, touchesAnchor});
+    }
+  }
+
+  candidates.sort((a, b) => {
+    if (strategy === 'fanfield' && a.touchesAnchor !== b.touchesAnchor) return b.touchesAnchor - a.touchesAnchor;
+    const scoreA = a.dist - a.keysSum * 22;
+    const scoreB = b.dist - b.keysSum * 22;
+    return scoreA - scoreB;
+  });
+
+  const outCount = new Map(ids.map(id => [id, 0]));
+  const inCount = new Map(ids.map(id => [id, 0]));
+  const chosenDirected = [];
+
+  for (const c of candidates) {
+    if (crossesAny(c.u, c.v)) continue;
+    // Decidir dirección (from -> to) priorizando destinos con llaves disponibles y respetando maxOut
+    let from = c.u, to = c.v;
+    const remKeysU = (keyMap.get(c.u) || 0) - (inCount.get(c.u) || 0);
+    const remKeysV = (keyMap.get(c.v) || 0) - (inCount.get(c.v) || 0);
+
+    if (strategy === 'fanfield' && (c.u === anchorId || c.v === anchorId)) {
+      to = anchorId;
+      from = c.u === anchorId ? c.v : c.u;
+    } else if (remKeysU > remKeysV) {
+      from = c.v; to = c.u;
+    } else {
+      from = c.u; to = c.v;
+    }
+
+    if ((outCount.get(from) || 0) >= maxOut) {
+      if ((outCount.get(to) || 0) < maxOut) {
+        [from, to] = [to, from];
+      } else {
+        continue;
+      }
+    }
+
+    activeEdges.push(norm(from, to));
+    outCount.set(from, (outCount.get(from) || 0) + 1);
+    inCount.set(to, (inCount.get(to) || 0) + 1);
+    chosenDirected.push({from, to, k: c.k});
+  }
+
+  if (!chosenDirected.length) {
+    await appAlert('Sin enlaces nuevos posibles', 'Los enlaces existentes actuales ya bloquean todos los nuevos cruces entre portales.');
+    return;
+  }
+
+  // Detectar todos los triángulos (Fields) formados en el grafo resultante
+  const adj = new Map(ids.map(id => [id, new Set()]));
+  activeEdges.forEach(e => { adj.get(e.from).add(e.to); adj.get(e.to).add(e.from); });
+
+  const allTriangles = [];
+  for (let i = 0; i < ids.length; i++) {
+    for (let j = i + 1; j < ids.length; j++) {
+      if (!adj.get(ids[i]).has(ids[j])) continue;
+      for (let k = j + 1; k < ids.length; k++) {
+        if (adj.get(ids[i]).has(ids[k]) && adj.get(ids[j]).has(ids[k])) {
+          const tri = [ids[i], ids[j], ids[k]];
+          const e1 = `${tri[0]}-${tri[1]}`, e2 = `${tri[1]}-${tri[2]}`, e3 = `${tri[0]}-${tri[2]}`;
+          // Ignorar triángulos que ya estaban 100% cerrados antes del plan
+          if (existingSet.has(e1) && existingSet.has(e2) && existingSet.has(e3)) continue;
+          allTriangles.push({portals: tri, edges: [e1, e2, e3]});
+        }
+      }
+    }
+  }
+
+  // Calcular nivel de anidamiento (cuántos triángulos envuelven a cada triángulo) para construir de dentro hacia fuera
+  allTriangles.forEach(t => {
+    const [a, b, c] = t.portals.map(id => pts.get(id));
+    let nesting = 0;
+    allTriangles.forEach(outer => {
+      if (outer === t) return;
+      const [oa, ob, oc] = outer.portals.map(id => pts.get(id));
+      const insideCount = [a, b, c].filter(pt =>
+        pt.id === oa.id || pt.id === ob.id || pt.id === oc.id || pointInTriangle2D(pt, oa, ob, oc)
+      ).length;
+      if (insideCount === 3) nesting++;
+    });
+    t.nestingLevel = nesting;
+  });
+
+  // Ordenar pasos topológicamente: enlaces interiores primero, cierres dobles priorizados y minimizando desplazamiento
+  const builtSet = new Set(existingSet);
+  const remaining = [...chosenDirected];
+  const orderedSteps = [];
+  const predictedFields = [];
+  let lastFrom = null;
+
+  while (remaining.length) {
+    let bestIdx = 0;
+    let bestScore = -Infinity;
+    let bestClosing = [];
+
+    remaining.forEach((edge, idx) => {
+      const closing = allTriangles.filter(t =>
+        t.edges.includes(edge.k) &&
+        t.edges.filter(ek => ek !== edge.k).every(ek => builtSet.has(ek))
+      );
+      const maxNesting = closing.length ? Math.max(...closing.map(t => t.nestingLevel)) : 0;
+      const travelPenalty = lastFrom && pts.has(lastFrom)
+        ? Math.hypot(pts.get(edge.from).x - pts.get(lastFrom).x, pts.get(edge.from).y - pts.get(lastFrom).y) * 0.05
+        : 0;
+      // Priorizar cierres interiores (mayor nestingLevel) y cierres dobles
+      const score = closing.length * 100 + maxNesting * 35 - travelPenalty;
+      if (score > bestScore) {
+        bestScore = score;
+        bestIdx = idx;
+        bestClosing = closing;
+      }
+    });
+
+    const chosen = remaining.splice(bestIdx, 1)[0];
+    builtSet.add(chosen.k);
+    lastFrom = chosen.from;
+
+    bestClosing.forEach(t => {
+      if (!predictedFields.some(f => f.portals.join('-') === t.portals.join('-'))) {
+        predictedFields.push({
+          name: `Field ${predictedFields.length + 1}`,
+          portals: t.portals,
+          phase: t.nestingLevel > 0 ? 'Capa interior' : 'Capa exterior',
+          description: t.portals.map(id => `${id} (${getPortal(id, m)?.name || ''})`).join(' · ')
+        });
+      }
+    });
+
+    const stepNum = orderedSteps.length + 1;
+    const fc = bestClosing.length;
+    orderedSteps.push({
+      step: stepNum,
+      from: chosen.from,
+      to: chosen.to,
+      phase: fc >= 2 ? 'Cierre doble' : fc === 1 ? 'Cierre Field' : 'Base',
+      keyRequired: true,
+      keyQuantity: 1,
+      fieldsClosed: fc,
+      reason: fc >= 2
+        ? `Cierra ${fc} Fields simultáneamente`
+        : fc === 1
+          ? `Cierra triángulo (${bestClosing[0].portals.join('-')})`
+          : 'Enlace estructural sin cruces',
+      note: ''
+    });
+  }
+
+  m.plan = orderedSteps;
+  m.fields = predictedFields;
+  m.stepStates = {};
+  m.completedSteps = [];
+  m.executionLog = [];
+  m.keyPlan = computeKeyPlan(m);
+
+  const totalKeysNeeded = m.keyPlan.reduce((s, k) => s + k.keysRequired, 0);
+  const totalKeysToFarm = m.keyPlan.reduce((s, k) => s + k.keysToCollect, 0);
+  m.strategyNotes = `Plan generado automáticamente (${strategy === 'fanfield' ? 'Fanfield' : 'Max-Fields'}, máx. ${maxOut} salientes): ${orderedSteps.length} enlaces válidos sin cruces, ${predictedFields.length} Fields previstos. Llaves totales requeridas: ${totalKeysNeeded} (faltan ${totalKeysToFarm} por conseguir).`;
+
+  saveState();
+  renderAll();
+  setStatus(`Plan calculado: ${orderedSteps.length} enlaces y ${predictedFields.length} Fields.`);
+}
+
+// ============================================================================
+// 9. RENDERIZADO DE SELECTORES, PORTALES, EJECUCIÓN Y MISIONES
+// ============================================================================
+function renderSelects() {
+  const m = getMission();
+  for (const id of ['linkFrom', 'linkTo']) {
+    const el = $(id), old = el.value;
+    el.replaceChildren();
+    m.portals.forEach(p => {
+      const o = document.createElement('option');
+      o.value = p.id;
+      o.textContent = `${p.id} · ${p.name}`;
+      el.append(o);
+    });
+    if ([...el.options].some(o => o.value === old)) el.value = old;
+  }
+  if ($('linkTo').options.length > 1 && $('linkTo').selectedIndex === 0) $('linkTo').selectedIndex = 1;
+}
+
+function renderExisting() {
+  const m = getMission();
+  $('existingCount').textContent = m.existingLinks.length;
+  const el = $('existingList');
+  el.replaceChildren();
+  if (!m.existingLinks.length) {
+    el.innerHTML = '<div class="empty">No hay enlaces existentes registrados.</div>';
+    return;
+  }
+  m.existingLinks.forEach(x => {
+    const a = getPortal(x.from), b = getPortal(x.to), row = document.createElement('div');
+    row.className = 'rowitem';
+    row.innerHTML = `<span class="link-bullet"></span><div class="rowmain"><div class="rowtitle">${x.from} ↔ ${x.to}</div><div class="rowsub">${esc(a?.name || '')} · ${esc(b?.name || '')}</div></div><button class="iconbtn remove" aria-label="Eliminar enlace" title="Eliminar">×</button>`;
+    row.querySelector('button').addEventListener('click', () => removeExisting(x.from, x.to));
+    el.append(row);
+  });
+}
+
+function renderPortals() {
+  const m = getMission(), q = $('portalSearch').value.trim().toLocaleLowerCase('es');
+  $('portalTotal').textContent = m.portals.length;
+  const el = $('portalList');
+  el.replaceChildren();
+
+  m.portals.filter(p => String(p.id).includes(q) || p.name.toLocaleLowerCase('es').includes(q)).forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'portal-card';
+    card.innerHTML = `
+      <div class="portal-card-top">
+        <span class="num">${p.id}</span>
+        <div class="rowmain">
+          <div class="rowtitle">${esc(p.name)}</div>
+          <div class="rowsub">${p.lat.toFixed(6)}, ${p.lon.toFixed(6)}</div>
+        </div>
+      </div>
+      <div class="portal-card-bottom">
+        <div class="key-stepper">
+          <button type="button" class="key-btn" data-delta="-1" aria-label="Restar llave">-1</button>
+          <span class="key-count">🔑 ${p.keysAvailable || 0}</span>
+          <button type="button" class="key-btn" data-delta="1" aria-label="Sumar llave">+1</button>
+        </div>
+        <div class="portal-actions">
+          <button type="button" class="iconbtn" data-act="focus" title="Centrar mapa">⌖</button>
+          <button type="button" class="iconbtn" data-act="edit" title="Editar portal">✎</button>
+          <button type="button" class="iconbtn remove" data-act="del" title="Eliminar portal">×</button>
+        </div>
+      </div>
+    `;
+    card.querySelectorAll('.key-btn').forEach(btn => {
+      btn.addEventListener('click', () => adjustPortalKeys(m.id, p.id, Number(btn.dataset.delta)));
+    });
+    card.querySelector('[data-act="focus"]').addEventListener('click', () => {
+      showView('map');
+      setTimeout(() => {
+        if (map) {
+          map.invalidateSize({pan: false});
+          map.setView([p.lat, p.lon], 19);
+          openPortalDrawer(m.id, p.id);
+        }
+      }, 260);
+    });
+    card.querySelector('[data-act="edit"]').addEventListener('click', () => editPortal(p.id));
+    card.querySelector('[data-act="del"]').addEventListener('click', () => deletePortal(p.id));
+    el.append(card);
+  });
+
+  if (!el.children.length) el.innerHTML = '<div class="empty">No se encontraron portales.</div>';
+  renderCatalog();
+}
+
+async function editPortal(id) {
+  const p = getPortal(id);
+  if (!p) return;
+  const res = await showDialog({
+    title: `Editar portal #${id}`,
+    inputs: [
+      {key: 'name', label: 'Nombre del portal', value: p.name, full: true},
+      {key: 'lat', label: 'Latitud WGS84', value: String(p.lat)},
+      {key: 'lon', label: 'Longitud WGS84', value: String(p.lon)},
+      {key: 'keys', label: 'Llaves disponibles', type: 'number', value: String(p.keysAvailable || 0), full: true}
+    ],
+    buttons: [
+      {label: 'Cancelar', value: null},
+      {label: 'Guardar', cls: 'primary', collect: true}
+    ]
+  });
+  if (!res) return;
+  const la = Number(res.lat), lo = Number(res.lon), k = Number(res.keys);
+  if (!res.name.trim() || !validCoords(la, lo) || !Number.isInteger(k) || k < 0) {
+    await appAlert('Datos no válidos', 'Comprueba el nombre, las coordenadas WGS84 y el número entero de llaves.');
+    return;
+  }
+  Object.assign(p, {name: res.name.trim(), lat: la, lon: lo, keysAvailable: k});
+  syncCatalogWithPortals([p]);
+  saveState();
+  renderAll();
+  setStatus(`Portal ${id} actualizado.`);
+}
+
+async function deletePortal(id) {
+  const m = getMission();
+  const links = m.existingLinks.filter(x => x.from === id || x.to === id).length;
+  const steps = m.plan.filter(x => x.from === id || x.to === id).length;
+  const ok = await appConfirm(
+    `Eliminar portal ${id}`,
+    `¿Eliminar «${getPortal(id)?.name}»?\nTambién se eliminarán ${links} enlaces existentes y ${steps} pasos del plan asociados.`,
+    true
+  );
+  if (!ok) return;
+  m.portals = m.portals.filter(p => p.id !== id);
+  m.existingLinks = m.existingLinks.filter(x => x.from !== id && x.to !== id);
+  m.linkActionLog = (m.linkActionLog || []).filter(a => a.link.from !== id && a.link.to !== id);
+  m.plan = m.plan.filter(x => x.from !== id && x.to !== id);
+  const ids = new Set(m.plan.map(x => x.step));
+  m.completedSteps = m.completedSteps.filter(n => ids.has(n));
+  m.executionLog = (m.executionLog || []).filter(a => ids.has(Number(a.step)));
+  Object.keys(m.stepStates).forEach(n => { if (!ids.has(Number(n))) delete m.stepStates[n]; });
+  m.keyPlan = []; m.fields = [];
+  if (drawerTarget?.portalId === id) closePortalDrawer();
+  saveState();
+  renderAll();
+  setStatus(`Portal ${id} eliminado.`);
+}
+
+async function importBulkLinks() {
+  const raw = $('bulkLinks').value.trim();
+  if (!raw) return setStatus('Pega primero los enlaces.', false);
+  const m = getMission(), ids = new Set(m.portals.map(p => p.id)), seen = new Set(m.existingLinks.map(x => `${x.from}-${x.to}`)), parsed = [], errors = [];
+  raw.split(/\r?\n/).forEach((line, i) => {
+    const s = line.trim();
+    if (!s || s.startsWith('#')) return;
+    const v = s.split(/[;,\t]/).map(x => x.trim());
+    if (v.length !== 2 || !/^\d+$/.test(v[0]) || !/^\d+$/.test(v[1])) {
+      errors.push(`Línea ${i + 1}: usa ID_origen;ID_destino`);
+      return;
+    }
+    const p = norm(Number(v[0]), Number(v[1])), k = `${p.from}-${p.to}`;
+    if (p.from === p.to || !ids.has(p.from) || !ids.has(p.to)) errors.push(`Línea ${i + 1}: IDs inexistentes o iguales.`);
+    else if (seen.has(k)) errors.push(`Línea ${i + 1}: enlace duplicado ${k}.`);
+    else { seen.add(k); parsed.push(p); }
+  });
+  if (errors.length) {
+    await appAlert('Error al importar enlaces', errors.join('\n'));
+    return;
+  }
+  if (!parsed.length) return setStatus('No hay enlaces nuevos para añadir.', false);
+  m.existingLinks.push(...parsed);
+  parsed.forEach(link => recordLinkAction('add', link));
+  saveState(); renderAll(); $('bulkLinks').value = '';
+  setStatus(`${parsed.length} enlaces existentes importados.`);
+}
+
+function nextStep(m = getMission()) {
+  return m.plan.find(s => stateOf(s.step, m) === 'pending') || null;
+}
+
+function computeKeyPlan(m = getMission()) {
+  const counts = new Map();
+  m.plan.forEach(s => {
+    if (s.keyRequired !== false) {
+      const q = Math.max(0, Number(s.keyQuantity) || 1);
+      counts.set(s.to, (counts.get(s.to) || 0) + q);
+    }
+  });
+  return [...counts.entries()].sort((a, b) => a[0] - b[0]).map(([portalId, required]) => {
+    const p = m.portals.find(x => x.id === portalId), available = p?.keysAvailable || 0;
+    return {portalId, keysRequired: required, keysAvailable: available, keysToCollect: Math.max(0, required - available)};
+  });
+}
+
+function renderKeyPlan(m = getMission()) {
+  const host = $('keyPlanView');
+  if (!host) return;
+  const kp = computeKeyPlan(m);
+  host.replaceChildren();
+  if (!m.plan.length) {
+    host.innerHTML = '<div class="empty">Calcula o importa un plan para calcular las llaves por portal de destino.</div>';
+    return;
+  }
+  if (!kp.length) {
+    host.innerHTML = '<div class="empty">El plan no marca llaves necesarias.</div>';
+    return;
+  }
+  kp.forEach(k => {
+    const p = m.portals.find(x => x.id === k.portalId), r = document.createElement('div');
+    r.className = 'rowitem';
+    r.innerHTML = `<div class="num">${k.portalId}</div><div class="rowmain"><div class="rowtitle">${esc(p?.name || 'Portal ' + k.portalId)}</div><div class="rowsub">Necesarias: ${k.keysRequired} · Disponibles: ${k.keysAvailable} · Por conseguir: <strong>${k.keysToCollect}</strong></div></div><span class="pill ${k.keysToCollect ? 'active' : 'done'}">${k.keysToCollect ? 'Faltan ' + k.keysToCollect : 'OK'}</span>`;
+    host.append(r);
+  });
+}
+
+function renderFields(m = getMission()) {
+  const el = $('fieldsView');
+  if (!el) return;
+  el.replaceChildren();
+  if (!m.fields?.length) {
+    el.innerHTML = '<div class="empty">El plan todavía no incluye Fields previstos.</div>';
+    return;
+  }
+  m.fields.forEach((f, i) => {
+    const row = document.createElement('div');
+    row.className = 'rowitem';
+    const portals = Array.isArray(f.portals) ? f.portals.join(' · ') : '';
+    row.innerHTML = `<span class="num">${i + 1}</span><div class="rowmain"><div class="rowtitle">${esc(f.name || f.label || `Field ${i + 1}`)}</div><div class="rowsub">${esc(f.description || portals || 'Estructura propuesta')}</div></div><span class="pill">${esc(f.phase || 'Plan')}</span>`;
+    el.append(row);
+  });
+}
+
+function renderExecution() {
+  const m = getMission(), states = m.plan.map(s => stateOf(s.step, m)), total = m.plan.length;
+  const finished = states.filter(x => x === 'done').length;
+  const pending = states.filter(x => x === 'pending').length;
+  const skipped = states.filter(x => x === 'skipped').length;
+  const blocked = states.filter(x => x === 'blocked').length;
+
+  $('execDone').textContent = finished;
+  $('execPending').textContent = pending;
+  $('execTotal').textContent = total;
+  $('execProgress').style.width = (total ? finished / total * 100 : 0) + '%';
+  $('execProgressText').textContent = `${total ? Math.round(finished / total * 100) : 0} % realizados · ${pending} pendientes · ${skipped} omitidos · ${blocked} bloqueados`;
+
+  const current = nextStep(m), box = $('currentStep');
+  box.replaceChildren();
+  if (!total) {
+    box.innerHTML = '<div class="card"><div class="empty">Todavía no hay un plan activo. Pulsa «⚡ Calcular plan óptimo automáticamente» arriba.</div></div>';
+  } else if (!current) {
+    box.innerHTML = `<div class="card"><div class="status ${blocked ? '' : 'ok'}">${blocked ? `No quedan pasos pendientes, pero hay ${blocked} bloqueados.` : '¡Plan completado! No quedan pasos pendientes.'}</div><p class="small muted">Realizados: ${finished} · Omitidos: ${skipped} · Bloqueados: ${blocked}.</p></div>`;
+  } else {
+    const a = getPortal(current.from), b = getPortal(current.to), keys = computeKeyPlan(m).find(x => x.portalId === current.to);
+    const card = document.createElement('div');
+    card.className = 'step-card';
+    card.innerHTML = `
+      <div class="step-number">Siguiente enlace · Paso ${current.step}${current.phase ? ' · ' + esc(current.phase) : ''}</div>
+      <div class="step-route">${current.from} → ${current.to}</div>
+      <div class="step-meta">
+        <strong>${esc(a?.name || 'Portal ' + current.from)}</strong> → <strong>${esc(b?.name || 'Portal ' + current.to)}</strong><br>
+        ${current.keyRequired ? `Llave del portal destino: ${current.keyQuantity || 1}.` : 'No requiere llave.'}
+        ${keys ? ` Disponibles en destino: ${keys.keysAvailable}; déficit total: ${keys.keysToCollect}.` : ''}
+        ${current.fieldsClosed !== '' ? '<br>Fields que se cierran: ' + esc(current.fieldsClosed) : ''}
+        ${current.reason ? '<br>Motivo: ' + esc(current.reason) : ''}
+      </div>
+      <div class="step-actions">
+        <button class="btn primary" id="completeCurrent">✓ Marcar realizado</button>
+        <button class="btn" id="focusCurrent">⌖ Ver en mapa</button>
+      </div>
+      <div class="btn-row" style="margin-top:8px">
+        <button class="btn blue" id="navigateOrigin">↗ Ir al origen</button>
+        <button class="btn" id="copyCurrent">▣ Copiar enlace</button>
+      </div>
+    `;
+    box.append(card);
+    $('completeCurrent').addEventListener('click', () => setStepState(current.step, 'done'));
+    $('focusCurrent').addEventListener('click', () => { showView('map'); focusStep(current); });
+    $('navigateOrigin').addEventListener('click', () => navigateTo(current.from));
+    $('copyCurrent').addEventListener('click', () => copyText(`${current.from} → ${current.to}\nOrigen: ${a?.name || ''}\nDestino: ${b?.name || ''}`));
+  }
+
+  const list = $('planList');
+  list.replaceChildren();
+  if (!total) {
+    list.innerHTML = '<div class="empty">Sin pasos de ejecución.</div>';
+  } else {
+    m.plan.forEach(s => {
+      const st = stateOf(s.step, m), active = nextStep(m)?.step === s.step, a = getPortal(s.from), b = getPortal(s.to), row = document.createElement('div');
+      row.className = 'rowitem plan-row';
+      row.innerHTML = `<span class="num">${s.step}</span><div class="rowmain"><div class="rowtitle">${s.from} → ${s.to} <span class="pill ${st === 'done' ? 'done' : active ? 'active' : ''}">${st === 'done' ? 'Hecho' : st === 'skipped' ? 'Omitido' : st === 'blocked' ? 'Bloqueado' : active ? 'Actual' : 'Pendiente'}</span></div><div class="rowsub">${esc(a?.name || '')} → ${esc(b?.name || '')}${s.phase ? ' · ' + esc(s.phase) : ''}</div><div class="step-status-controls"><button data-state="done" class="mini ${st === 'done' ? 'selected' : ''}">Hecho</button><button data-state="pending" class="mini ${st === 'pending' ? 'selected' : ''}">Pendiente</button><button data-state="skipped" class="mini ${st === 'skipped' ? 'selected' : ''}">Omitir</button><button data-state="blocked" class="mini ${st === 'blocked' ? 'selected' : ''}">Bloqueado</button></div></div><button class="iconbtn" title="Ver en mapa">⌖</button>`;
+      row.querySelector('.iconbtn').addEventListener('click', () => { showView('map'); focusStep(s); });
+      row.querySelectorAll('.mini').forEach(btn => btn.addEventListener('click', () => setStepState(s.step, btn.dataset.state)));
+      list.append(row);
+    });
+  }
+  renderKeyPlan(m);
+  renderFields(m);
+  $('strategyNotesView').textContent = m.strategyNotes || 'Calcula o importa un plan para ver el resumen estratégico.';
+}
+
+function setStepState(step, state, stayOnCurrentView = false) {
+  const m = getMission(), old = stateOf(step, m);
+  if (old === state) return;
+  m.executionLog = m.executionLog || [];
+  m.executionLog.push({step, from: old, to: state, at: new Date().toISOString()});
+  m.executionLog = m.executionLog.slice(-200);
+  m.stepStates = m.stepStates || {};
+  m.stepStates[step] = state;
+  m.completedSteps = m.plan.filter(s => stateOf(s.step, m) === 'done').map(s => s.step);
+  saveState();
+  renderAll();
+  if (!stayOnCurrentView && !compactMode) showView('execution');
+  setStatus(`Paso ${step}: ${state === 'done' ? 'realizado' : state === 'pending' ? 'pendiente' : state === 'skipped' ? 'omitido' : 'bloqueado'}.`);
+}
+
+function undoStep() {
+  const m = getMission();
+  const action = m.executionLog?.pop();
+  if (!action) return setStatus('No hay cambios de ejecución que deshacer.', false);
+  m.stepStates = m.stepStates || {};
+  m.stepStates[action.step] = action.from;
+  if (action.from === 'pending') delete m.stepStates[action.step];
+  m.completedSteps = m.plan.filter(s => stateOf(s.step, m) === 'done').map(s => s.step);
+  saveState();
+  renderAll();
+  setStatus(`Se ha revertido el último cambio del paso ${action.step}.`);
+}
+
+function focusStep(s) {
+  if (!map) return;
+  setTimeout(() => {
+    if (!map) return;
+    map.invalidateSize({pan: false});
+    const a = getPortal(s.from), b = getPortal(s.to);
+    if (a && b) map.fitBounds([[a.lat, a.lon], [b.lat, b.lon]], {padding: [55, 55], maxZoom: 18});
+  }, 240);
+}
+
+function fitMap(portalSubset = null) {
+  if (!map) return;
+  let ps = portalSubset;
+  if (!ps) {
+    ps = mapScope === 'all' ? missions.flatMap(m => m.portals) : getMission().portals;
+  }
+  if (!ps.length) return setStatus('No hay portales para mostrar en el mapa.', false);
+  if (ps.length === 1) {
+    map.setView([ps[0].lat, ps[0].lon], 18);
+    return;
+  }
+  const bounds = L.latLngBounds(ps.map(p => [p.lat, p.lon]));
+  map.fitBounds(bounds, {padding: [34, 34], maxZoom: 18});
+}
+
+function fitMissionAfterView() {
+  setTimeout(() => { if (map) { map.invalidateSize({pan: false}); fitMap(); } }, 270);
+}
+
+function navigateTo(id) {
+  const p = getPortal(id);
+  if (!p) return;
+  window.open(`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`, '_blank', 'noopener');
+}
+
+function showView(name) {
+  if (name !== 'map' && linkModeActive) {
+    linkModeActive = false;
+    selectedPortal = null;
+    if (map) renderMap();
+  }
+  activeView = name;
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+  document.querySelectorAll('.navbtn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+  if (name === 'map' && map) setTimeout(() => { map.invalidateSize({pan: false}); updateLinkModeButton(); }, 220);
+  if (name === 'execution') renderExecution();
+  if (name === 'missions') renderMissions();
+}
+
+function stableHash(obj) {
+  const s = JSON.stringify(obj);
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(16).padStart(8, '0');
+}
+
+function analysisInput(m = getMission()) {
+  const objective = $('analysisObjective')?.value || 'max-fields';
+  const core = {
+    mission: {id: m.id, name: m.name},
+    coordinateSystem: 'WGS84',
+    portals: m.portals.map(p => ({id: p.id, name: p.name, lat: p.lat, lon: p.lon, keysAvailable: p.keysAvailable || 0})),
+    existingLinks: m.existingLinks.map(x => ({from: x.from, to: x.to}))
+  };
+  return {
+    app: 'Ingress Field Desk',
+    type: 'ingress-field-analysis-input',
+    schemaVersion: 1,
+    ...core,
+    objective,
+    datasetHash: stableHash(core),
+    exportedAt: new Date().toISOString()
+  };
+}
+
+function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => setStatus('Copiado al portapapeles.')).catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text) {
+  const t = document.createElement('textarea');
+  t.value = text;
+  document.body.append(t);
+  t.select();
+  const ok = document.execCommand('copy');
+  t.remove();
+  setStatus(ok ? 'Copiado al portapapeles.' : 'No se pudo copiar automáticamente.', ok);
+}
+
+function validateCandidate(obj) {
+  const m = getMission();
+  if (!obj || typeof obj !== 'object') throw new Error('El archivo JSON no contiene un objeto válido.');
+  const raw = obj.plan || obj.links || obj.steps;
+  if (!Array.isArray(raw) || !raw.length) throw new Error('El JSON debe incluir un array "plan" no vacío.');
+  let candidatePortals = m.portals;
+  if (obj.portals && $('planImportPortals').checked) {
+    candidatePortals = obj.portals.map(normalizePortal);
+    const ids = candidatePortals.map(p => p.id);
+    if (candidatePortals.some(p => !Number.isInteger(p.id) || p.id < 1 || !p.name || !validCoords(p.lat, p.lon)) || new Set(ids).size !== ids.length) {
+      throw new Error('Los portales del JSON tienen IDs duplicados o datos inválidos.');
+    }
+  }
+  const ids = new Set(candidatePortals.map(p => p.id));
+  if (m.existingLinks.some(x => !ids.has(x.from) || !ids.has(x.to))) throw new Error('Los portales propuestos dejarían enlaces existentes sin referencia.');
+  const plan = raw.map((x, i) => normalizeStep(x, i + 1, ids));
+  if (plan.some(x => !x)) throw new Error('Algún paso usa un portal inexistente o autoenlace.');
+  const stepIds = plan.map(x => x.step);
+  if (new Set(stepIds).size !== stepIds.length) throw new Error('El plan contiene números de paso duplicados.');
+  const existing = new Set(m.existingLinks.map(x => `${x.from}-${x.to}`)), proposed = new Set();
+  for (const s of plan) {
+    const p = norm(s.from, s.to), k = `${p.from}-${p.to}`;
+    if (existing.has(k)) throw new Error(`El plan repite un enlace que ya existe: ${s.from} ↔ ${s.to}.`);
+    if (proposed.has(k)) throw new Error(`El plan repite el enlace ${s.from} ↔ ${s.to}.`);
+    proposed.add(k);
+  }
+  return {
+    plan: plan.sort((a, b) => a.step - b.step),
+    portals: candidatePortals,
+    replacePortals: !!(obj.portals && $('planImportPortals').checked),
+    keyPlan: Array.isArray(obj.keyPlan) ? obj.keyPlan : [],
+    fields: Array.isArray(obj.fields) ? obj.fields : [],
+    strategyNotes: String(obj.strategyNotes || '')
+  };
+}
+
+async function importPlan() {
+  try {
+    const obj = JSON.parse($('planJson').value);
+    pendingPlan = validateCandidate(obj);
+    const p = pendingPlan;
+    $('planPreview').classList.remove('hide');
+    $('planPreviewInfo').innerHTML = `<strong>${p.plan.length} pasos</strong> · ${p.fields.length} Fields descritos`;
+    setStatus('Plan validado. Confirma la importación.', false);
+  } catch (e) {
+    pendingPlan = null;
+    $('planPreview').classList.add('hide');
+    await appAlert('Plan no válido', e.message);
+  }
+}
+
+function commitPlan() {
+  if (!pendingPlan) return;
+  const p = pendingPlan, m = getMission();
+  m.plan = p.plan;
+  m.stepStates = {};
+  m.completedSteps = [];
+  m.executionLog = [];
+  m.keyPlan = p.keyPlan.length ? p.keyPlan : computeKeyPlan(m);
+  m.fields = p.fields;
+  m.strategyNotes = p.strategyNotes;
+  if (p.replacePortals && p.portals !== m.portals) m.portals = p.portals.map(x => ({...x}));
+  pendingPlan = null;
+  $('planPreview').classList.add('hide');
+  $('planJson').value = '';
+  saveState();
+  renderAll();
+  showView('execution');
+  setStatus(`Plan importado: ${m.plan.length} pasos.`);
+}
+
+function dataObject(m = getMission()) {
+  return {
+    app: 'Ingress Field Desk',
+    type: 'ingress-field-mission',
+    schemaVersion: 3,
+    coordinateSystem: 'WGS84',
+    mission: {id: m.id, name: m.name, createdAt: m.createdAt, updatedAt: m.updatedAt},
+    portals: m.portals.map(p => ({...p})),
+    existingLinks: m.existingLinks.map(x => ({from: x.from, to: x.to})),
+    plan: m.plan.map(s => ({...s})),
+    completedSteps: [...m.completedSteps],
+    stepStates: {...m.stepStates},
+    executionLog: [...(m.executionLog || [])],
+    linkActionLog: [...(m.linkActionLog || [])],
+    keyPlan: computeKeyPlan(m),
+    fields: [...(m.fields || [])],
+    strategyNotes: m.strategyNotes || '',
+    exportedAt: new Date().toISOString()
+  };
+}
+
+function summaryText() {
+  const m = getMission(), d = dataObject(m);
+  return [
+    `INGRESS FIELD DESK · ${m.name}`,
+    `Portales: ${d.portals.length} · Enlaces existentes: ${d.existingLinks.length}`,
+    ...d.portals.map(p => `${p.id}. ${p.name} — ${p.lat.toFixed(6)}, ${p.lon.toFixed(6)} · Llaves: ${p.keysAvailable || 0}`),
+    '',
+    `PLAN (${d.plan.length} pasos):`,
+    ...d.plan.map(s => `${s.step}. ${s.from} → ${s.to} · ${stateOf(s.step, m)}`)
+  ].join('\n');
+}
+
+function renderMissions() {
+  const el = $('missionList');
+  el.replaceChildren();
+  missions.forEach((m, idx) => {
+    const active = m.id === currentId, color = missionColor(idx), row = document.createElement('div');
+    row.className = 'rowitem';
+    row.innerHTML = `<span class="num" style="border-color:${color};color:${color}">${active ? '✓' : idx + 1}</span><div class="rowmain"><div class="rowtitle">${esc(m.name)} ${active ? '<span class="pill done">Activa</span>' : ''}</div><div class="rowsub">${m.portals.length} portales · ${m.existingLinks.length} enlaces · ${m.plan.length} pasos</div></div><button class="iconbtn" title="Abrir misión">→</button>`;
+    row.querySelector('button').addEventListener('click', () => {
+      currentId = m.id;
+      selectedPortal = null;
+      linkModeActive = false;
+      closePortalDrawer();
+      saveState();
+      renderAll();
+      showView('map');
+      fitMissionAfterView();
+    });
+    el.append(row);
+  });
+  $('renameMission').value = getMission().name;
+  $('workerUrlInput').value = getWorkerUrl();
+}
+
+async function testWorkerConnection() {
+  const url = $('workerUrlInput').value.trim() || getWorkerUrl();
+  const statusEl = $('workerTestStatus');
+  const btn = $('testWorkerBtn');
+  btn.disabled = true;
+  statusEl.textContent = 'Probando conexión con el Worker…';
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({text: 'Portal prueba;39.470486;-0.419885;1'})
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data?.error || `HTTP ${res.status}`);
+    statusEl.textContent = `Conexión correcta: el Worker respondió con ${(data.portals || []).length} portal(es) de prueba.`;
+  } catch (err) {
+    statusEl.textContent = `Fallo de conexión: ${err.message}`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function renderAll() {
+  const m = getMission();
+  if (!m) return;
+  $('missionCaption').textContent = `${m.name} · ${storageBlocked ? 'Guardado bloqueado' : 'Guardado automático persistente'}`;
+  $('missionQuick').replaceChildren();
+  missions.forEach(x => {
+    const o = document.createElement('option');
+    o.value = x.id;
+    o.textContent = x.name;
+    $('missionQuick').append(o);
+  });
+  $('missionQuick').value = m.id;
+  renderMap();
+  $('undoLink').disabled = !(m.linkActionLog && m.linkActionLog.length);
+  renderSelects();
+  renderExisting();
+  renderPortals();
+  renderExecution();
+  renderMissions();
+  renderStorageBanner();
+}
+
+// ============================================================================
+// 10. EVENTOS E INICIALIZACIÓN
+// ============================================================================
+document.querySelectorAll('.navbtn').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
+
+$('missionQuick').addEventListener('change', e => {
+  currentId = e.target.value;
+  selectedPortal = null;
+  linkModeActive = false;
+  closePortalDrawer();
+  saveState();
+  renderAll();
+  showView('map');
+  fitMissionAfterView();
+});
+
+// Scope & Compact Map Controls
+document.querySelectorAll('[data-mapscope]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    mapScope = btn.dataset.mapscope;
+    document.querySelectorAll('[data-mapscope]').forEach(x => x.classList.toggle('active', x === btn));
+    renderMap();
+    fitMap();
+  });
+});
+
+$('enterCompactBtn').addEventListener('click', () => setCompactMode(true));
+$('exitCompactBtn').addEventListener('click', () => setCompactMode(false));
+
+$('hudCompleteBtn').addEventListener('click', () => {
+  const s = nextStep();
+  if (s) setStepState(s.step, 'done', true);
+});
+$('hudLinkBtn').addEventListener('click', toggleLinkMode);
+$('hudScopeBtn').addEventListener('click', () => {
+  mapScope = mapScope === 'current' ? 'all' : 'current';
+  document.querySelectorAll('[data-mapscope]').forEach(x => x.classList.toggle('active', x.dataset.mapscope === mapScope));
+  renderMap();
+});
+
+// Floating Portal Drawer Controls
+$('drawerCloseBtn').addEventListener('click', closePortalDrawer);
+$('drawerKeyMinus').addEventListener('click', () => {
+  if (drawerTarget) adjustPortalKeys(drawerTarget.missionId, drawerTarget.portalId, -1);
+});
+$('drawerKeyPlus').addEventListener('click', () => {
+  if (drawerTarget) adjustPortalKeys(drawerTarget.missionId, drawerTarget.portalId, 1);
+});
+$('drawerLinkBtn').addEventListener('click', () => {
+  if (!drawerTarget || drawerTarget.missionId !== currentId) return;
+  const pid = drawerTarget.portalId;
+  if (!linkModeActive) {
+    linkModeActive = true;
+    selectedPortal = pid;
+    renderMap();
+    setStatus(`Origen ${pid} seleccionado. Toca ahora el portal destino en el mapa.`, false);
+  } else if (selectedPortal && selectedPortal !== pid) {
+    const from = selectedPortal;
+    selectedPortal = null;
+    linkModeActive = false;
+    renderMap();
+    addExisting(from, pid);
+  }
+});
+$('drawerSwitchMissionBtn').addEventListener('click', () => {
+  if (!drawerTarget) return;
+  const targetMissionId = drawerTarget.missionId;
+  const targetPortalId = drawerTarget.portalId;
+  currentId = targetMissionId;
+  selectedPortal = null;
+  linkModeActive = false;
+  saveState();
+  renderAll();
+  openPortalDrawer(targetMissionId, targetPortalId);
+  setStatus(`Misión activada: ${getMission().name}`);
+});
+
+$('fitMap').addEventListener('click', () => fitMap());
+$('mapGoCurrent').addEventListener('click', () => {
+  const s = nextStep();
+  if (s) focusStep(s);
+  else setStatus('No hay un paso pendiente.', false);
+});
+$('mapAddLink').addEventListener('click', toggleLinkMode);
+$('undoLink').addEventListener('click', undoLinkAction);
+$('goExecution').addEventListener('click', () => showView('execution'));
+$('copySummary').addEventListener('click', () => copyText(summaryText()));
+
+// Portals & Catalog
+$('addExistingLink').addEventListener('click', () => addExisting($('linkFrom').value, $('linkTo').value));
+$('importCoords').addEventListener('click', importCoordinates);
+$('importCoordsAI').addEventListener('click', importPortalsWithAI);
+$('portalSearch').addEventListener('input', renderPortals);
+$('catalogSearch').addEventListener('input', renderCatalog);
+$('importBulkLinks').addEventListener('click', importBulkLinks);
+document.querySelectorAll('[data-coordmode]').forEach(b => b.addEventListener('click', () => {
+  coordMode = b.dataset.coordmode;
+  document.querySelectorAll('[data-coordmode]').forEach(x => x.classList.toggle('active', x === b));
+}));
+
+// Execution & Planner
+$('computePlanBtn').addEventListener('click', computeOptimalPlan);
+$('undoStep').addEventListener('click', undoStep);
+$('importPlan').addEventListener('click', importPlan);
+$('confirmPlanImport').addEventListener('click', commitPlan);
+$('cancelPlanImport').addEventListener('click', () => { pendingPlan = null; $('planPreview').classList.add('hide'); });
+$('copyExecution').addEventListener('click', () => copyText(getMission().plan.map(s => `${s.step}. ${s.from} → ${s.to}${s.phase ? ' · ' + s.phase : ''}`).join('\n')));
+
+// Missions, Worker & Backups
+$('saveWorkerUrlBtn').addEventListener('click', () => {
+  const val = $('workerUrlInput').value.trim();
+  if (!val) return;
+  try { localStorage.setItem(WORKER_STORE, val); } catch (_) {}
+  $('workerTestStatus').textContent = 'URL del Worker guardada correctamente.';
+});
+$('testWorkerBtn').addEventListener('click', testWorkerConnection);
+
+$('saveDeviceBackupBtn').addEventListener('click', saveBackupToDeviceFolder);
+$('exportMission').addEventListener('click', () => {
+  const m = getMission(), safe = (m.name.replace(/[^a-z0-9áéíóúñ_-]+/gi, '_') || 'Ingress_Mision');
+  downloadText(`${safe}_backup.json`, JSON.stringify(dataObject(m), null, 2));
+  setStatus('Copia JSON descargada.');
+});
+
+$('exportAnalysis').addEventListener('click', () => {
+  const m = getMission(), data = analysisInput(m), safe = (m.name.replace(/[^a-z0-9áéíóúñ_-]+/gi, '_') || 'Mision');
+  downloadText(`Ingress_Analisis_${safe}.json`, JSON.stringify(data, null, 2));
+  $('analysisPrompt').value = `Analiza el JSON adjunto de Ingress Field Desk y devuelve un plan ingress-field-plan v1:\n${JSON.stringify(data, null, 2)}`;
+});
+$('copyAnalysisPrompt').addEventListener('click', () => {
+  const v = $('analysisPrompt').value;
+  if (v) copyText(v);
+});
+
+$('newMission').addEventListener('click', async () => {
+  const res = await showDialog({
+    title: 'Nueva misión',
+    inputs: [{key: 'name', label: 'Nombre de la operación', value: 'Nueva operación', full: true}],
+    buttons: [{label: 'Cancelar', value: null}, {label: 'Crear', cls: 'primary', collect: true}]
+  });
+  if (!res || !res.name.trim()) return;
+  const m = makeMission(res.name.trim(), [], []);
+  missions.push(m);
+  currentId = m.id;
+  closePortalDrawer();
+  saveState();
+  renderAll();
+  showView('portals');
+});
+
+$('duplicateMission').addEventListener('click', () => {
+  const m = getMission(), copy = sanitizeMission({...dataObject(m), id: uuid(), name: m.name + ' · copia'});
+  copy.id = uuid();
+  copy.name = m.name + ' · copia';
+  missions.push(copy);
+  currentId = copy.id;
+  saveState();
+  renderAll();
+  showView('map');
+  fitMissionAfterView();
+});
+
+$('saveMissionName').addEventListener('click', () => {
+  const name = $('renameMission').value.trim();
+  if (!name) return;
+  getMission().name = name;
+  saveState();
+  renderAll();
+  setStatus('Nombre de misión guardado.');
+});
+
+$('deleteMission').addEventListener('click', async () => {
+  if (missions.length < 2) {
+    await appAlert('Mínimo requerido', 'Debe quedar al menos una misión guardada.');
+    return;
+  }
+  const m = getMission();
+  const ok = await appConfirm('Eliminar misión', `¿Eliminar definitivamente «${m.name}»?`, true);
+  if (!ok) return;
+  missions = missions.filter(x => x.id !== m.id);
+  currentId = missions[0].id;
+  closePortalDrawer();
+  saveState();
+  renderAll();
+  showView('map');
+});
+
+$('missionFile').addEventListener('change', async e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    const obj = JSON.parse(await file.text());
+    if (obj.type === 'ingress-field-full-backup' && Array.isArray(obj.missions)) {
+      const imported = obj.missions.map(x => sanitizeMission({...x.mission, ...x, id: uuid()}));
+      missions.push(...imported);
+      currentId = imported[0].id;
+      if (Array.isArray(obj.globalCatalog)) syncCatalogWithPortals(obj.globalCatalog);
+      saveState();
+      renderAll();
+      showView('map');
+      fitMissionAfterView();
+      setStatus(`${imported.length} misión(es) restauradas desde el respaldo.`);
+    } else if (obj.type === 'ingress-field-plan' || (obj.plan && !obj.portals)) {
+      $('planJson').value = JSON.stringify(obj, null, 2);
+      showView('execution');
+      setStatus('Plan detectado. Pulsa «Validar plan».');
+    } else {
+      const src = obj.mission ? {...obj.mission, ...obj} : obj;
+      const m = sanitizeMission({...src, id: uuid()});
+      m.name = src.mission?.name || src.name || 'Misión importada';
+      missions.push(m);
+      currentId = m.id;
+      syncCatalogWithPortals(m.portals);
+      saveState();
+      renderAll();
+      showView('map');
+      fitMissionAfterView();
+      setStatus(`Misión importada: ${m.name}.`);
+    }
+  } catch (err) {
+    await appAlert('Error al leer JSON', err.message);
+  }
+  e.target.value = '';
+});
+
+$('downloadRecovery').addEventListener('click', () => {
+  let raw = recoveryRaw || '';
+  try { raw = raw || localStorage.getItem(RECOVERY_STORE) || ''; } catch (_) {}
+  if (raw) downloadText('Ingress_Field_Desk_recuperacion.json', raw);
+});
+
+$('startFreshStorage').addEventListener('click', async () => {
+  const ok = await appConfirm('Reiniciar almacenamiento', 'Se iniciará un almacenamiento limpio nuevo. ¿Continuar?', true);
+  if (!ok) return;
+  storageBlocked = false;
+  missions = [makeMission('Nueva misión')];
+  currentId = missions[0].id;
+  saveState();
+  renderAll();
+});
+
+// Arranque asíncrono con persistencia híbrida
+(async function boot() {
+  await requestPersistentStorage();
+  await loadState();
+  renderAll();
+  initMap();
+  window.addEventListener('resize', () => { if (map) setTimeout(() => map.invalidateSize(), 120); });
+})();
+</script>
+</body>
+</html>
