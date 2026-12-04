@@ -1,0 +1,2170 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070d14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Ingress Field Desk · Lite v1.0</title>
+<link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Ingress%20Field%20Desk%20Lite%22%2C%22short_name%22%3A%22Field%20Desk%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22any%22%2C%22background_color%22%3A%22%23070d14%22%2C%22theme_color%22%3A%22%23070d14%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%3Butf8%2C%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20192%20192'%3E%3Crect%20width%3D'192'%20height%3D'192'%20rx%3D'44'%20fill%3D'%23070d14'%2F%3E%3Ccircle%20cx%3D'96'%20cy%3D'96'%20r%3D'60'%20fill%3D'none'%20stroke%3D'%2338f2af'%20stroke-width%3D'11'%2F%3E%3Cpolygon%20points%3D'96%2C40%20146%2C126%2046%2C126'%20fill%3D'none'%20stroke%3D'%234cc9f0'%20stroke-width%3D'9'%2F%3E%3Ccircle%20cx%3D'96'%20cy%3D'96'%20r%3D'10'%20fill%3D'%23ffbe0b'%2F%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D">
+<link rel="preconnect" href="https://unpkg.com">
+<link rel="preconnect" href="https://a.tile.openstreetmap.org">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{
+  --bg:#070d14;
+  --glass:rgba(14,23,34,.88);
+  --glass2:rgba(20,33,49,.94);
+  --glass3:rgba(28,46,68,.96);
+  --border:rgba(136,184,224,.15);
+  --border-hi:rgba(56,242,175,.34);
+  --text:#eef6fc;
+  --muted:#7e98b0;
+  --emerald:#38f2af;
+  --emerald-dim:rgba(56,242,175,.13);
+  --cyan:#4cc9f0;
+  --cyan-dim:rgba(76,201,240,.13);
+  --amber:#ffbe0b;
+  --amber-dim:rgba(255,190,11,.14);
+  --coral:#ff5964;
+  --coral-dim:rgba(255,89,100,.14);
+  --purple:#b589ff;
+  --shadow:0 14px 36px rgba(0,0,0,.45);
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+body{
+  background:
+    radial-gradient(640px 280px at 8% -8%,rgba(56,242,175,.09),transparent 65%),
+    radial-gradient(520px 260px at 95% 4%,rgba(76,201,240,.08),transparent 60%),
+    var(--bg);
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;touch-action:manipulation}
+
+/* SHELL */
+.app{max-width:1080px;margin:0 auto;padding:10px 11px calc(84px + var(--safe-bottom))}
+.view{display:none}
+.view.active{display:block}
+.hide{display:none!important}
+
+/* GLASS CARDS & TYPOGRAPHY */
+.card{
+  background:var(--glass);
+  backdrop-filter:blur(14px);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:12px;
+  margin-bottom:10px;
+  box-shadow:var(--shadow);
+  min-width:0;
+}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.card-title{font-size:13px;font-weight:850;letter-spacing:-.01em}
+.kicker{font-size:9px;font-weight:850;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)}
+.small{font-size:11px;line-height:1.4}
+
+/* BUTTONS & CONTROLS */
+.btn{
+  min-height:42px;padding:9px 12px;border-radius:11px;
+  border:1px solid var(--border);background:var(--glass2);color:var(--text);
+  font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:transform .08s,border-color .15s,background .15s;
+}
+.btn:active{transform:scale(.975)}
+.btn:disabled{opacity:.38;filter:saturate(.3);pointer-events:none}
+.btn.emerald{background:var(--emerald);color:#041a11;border-color:transparent}
+.btn.cyan{background:var(--cyan-dim);border-color:rgba(76,201,240,.32);color:var(--cyan)}
+.btn.amber{background:var(--amber-dim);border-color:rgba(255,190,11,.35);color:var(--amber)}
+.btn.coral{background:var(--coral-dim);border-color:rgba(255,89,100,.32);color:#ff9aa1}
+.btn.sm{min-height:36px;padding:6px 10px;font-size:11px;border-radius:9px}
+.btn.icon-sq{width:42px;padding:0;flex:none}
+.btn.full{width:100%}
+.btn-row{display:flex;gap:7px;flex-wrap:wrap}
+.btn-row>*{flex:1}
+
+.seg{display:flex;gap:4px;padding:3px;background:#081019;border:1px solid var(--border);border-radius:11px}
+.seg button{flex:1;min-height:34px;border:0;border-radius:8px;background:transparent;color:var(--muted);padding:5px 8px;font-size:11px;font-weight:800}
+.seg button.active{background:var(--glass3);color:var(--emerald)}
+
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:99px;border:1px solid var(--border);font-size:10px;font-weight:800;color:var(--muted);white-space:nowrap}
+.pill.ok{color:var(--emerald);border-color:rgba(56,242,175,.32);background:var(--emerald-dim)}
+.pill.warn{color:var(--amber);border-color:rgba(255,190,11,.34);background:var(--amber-dim)}
+
+.toast-bar{margin-top:8px;padding:8px 10px;border-radius:10px;font-size:11px;font-weight:650;border:1px solid rgba(56,242,175,.24);background:var(--emerald-dim);color:var(--emerald)}
+.toast-bar.warn{border-color:rgba(255,190,11,.3);background:var(--amber-dim);color:var(--amber)}
+.toast-bar.err{border-color:rgba(255,89,100,.32);background:var(--coral-dim);color:#ff9aa1}
+
+/* VIEW 1: MAPA TOP BAR & LEGEND */
+.map-topbar{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.mission-sel{
+  flex:1;min-width:0;height:42px;padding:0 10px;border-radius:11px;
+  border:1px solid var(--border);background:var(--glass2);color:var(--text);
+  font-size:12px;font-weight:800;
+}
+.mission-legend{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.m-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:99px;border:1px solid var(--border);background:#081019;font-size:10px;font-weight:750}
+.m-chip i{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+/* LEAFLET CONTAINER & FLOATING PILLS */
+.map-shell{padding:8px}
+#mapWrap{position:relative;border-radius:13px;overflow:hidden;border:1px solid var(--border)}
+#map{height:clamp(340px,52vh,620px);width:100%;background:#dbe4ea;z-index:1}
+
+.map-overlay-pills{
+  position:absolute;bottom:10px;left:10px;right:10px;z-index:1000;
+  display:flex;align-items:center;gap:6px;pointer-events:none;
+}
+.map-pill-btn{
+  pointer-events:auto;min-height:42px;padding:0 12px;border-radius:99px;
+  border:1px solid rgba(136,184,224,.28);background:rgba(7,13,20,.9);
+  backdrop-filter:blur(12px);color:var(--text);font-size:11px;font-weight:850;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  box-shadow:0 6px 20px rgba(0,0,0,.5);
+}
+.map-pill-btn:active{transform:scale(.96)}
+.map-pill-btn:disabled{opacity:.35;pointer-events:none}
+.map-pill-btn.active-link{background:var(--amber);color:#140e00;border-color:transparent}
+.map-pill-btn.icon-only{width:42px;padding:0;flex:none}
+
+.line-legend{display:flex;gap:10px;flex-wrap:wrap;margin:8px 2px 0;font-size:10px;color:var(--muted);font-weight:700}
+.line-legend i{display:inline-block;width:12px;height:3px;border-radius:4px;vertical-align:middle;margin-right:4px}
+
+/* COMPACT FULLSCREEN MODE */
+body.compact-mode{overflow:hidden}
+body.compact-mode .map-topbar,
+body.compact-mode #missionLegend,
+body.compact-mode .line-legend,
+body.compact-mode #mapStatus,
+body.compact-mode #manualExecSection,
+body.compact-mode .bottomnav{display:none!important}
+body.compact-mode .app{max-width:none;padding:0;margin:0}
+body.compact-mode .map-shell{border:0;border-radius:0;padding:0;margin:0;background:transparent;box-shadow:none}
+body.compact-mode #mapWrap{position:fixed;inset:0;width:100vw;height:100dvh;border:0;border-radius:0;z-index:2500}
+body.compact-mode #map{height:100dvh!important;width:100vw!important}
+body.compact-mode .map-overlay-pills{bottom:calc(12px + var(--safe-bottom))}
+
+.compact-exit{display:none}
+body.compact-mode .compact-exit{
+  position:fixed;top:calc(10px + var(--safe-top));right:10px;z-index:2650;
+  width:44px;height:44px;border-radius:13px;border:1px solid rgba(255,255,255,.26);
+  background:rgba(7,13,20,.92);backdrop-filter:blur(12px);color:#fff;
+  font-size:18px;font-weight:900;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.55);
+}
+.compact-hud{display:none}
+body.compact-mode .compact-hud{
+  position:fixed;top:calc(10px + var(--safe-top));left:10px;right:62px;z-index:2640;
+  display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:13px;
+  border:1px solid rgba(76,201,240,.3);background:rgba(7,13,20,.92);
+  backdrop-filter:blur(12px);box-shadow:0 8px 24px rgba(0,0,0,.55);min-width:0;
+}
+.hud-text{flex:1;min-width:0}
+.hud-step{font-size:11px;font-weight:900;color:var(--amber);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud-names{font-size:10px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud-ok{
+  min-width:42px;height:36px;padding:0 10px;border-radius:10px;border:0;
+  background:var(--emerald);color:#041a11;font-size:13px;font-weight:950;flex:none;
+}
+.hud-ok:disabled{opacity:.35;pointer-events:none}
+
+/* FLOATING PORTAL TOUCH BAR */
+.portal-touch-bar{
+  position:fixed;left:10px;right:10px;bottom:calc(76px + var(--safe-bottom));z-index:2660;
+  max-width:520px;margin:0 auto;padding:11px 12px;border-radius:16px;
+  background:rgba(10,18,28,.96);backdrop-filter:blur(16px);
+  border:1px solid var(--border-hi);box-shadow:0 16px 40px rgba(0,0,0,.65);
+}
+body.compact-mode .portal-touch-bar{bottom:calc(62px + var(--safe-bottom))}
+.ptb-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:9px}
+.ptb-title{font-size:13px;font-weight:900;line-height:1.25;overflow-wrap:break-word;word-break:normal}
+.ptb-sub{font-size:10px;color:var(--muted);margin-top:2px}
+.ptb-close{width:32px;height:32px;border-radius:9px;border:1px solid var(--border);background:var(--glass2);color:var(--muted);font-weight:900;flex:none}
+.ptb-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+.key-stepper{display:inline-flex;align-items:center;gap:4px;padding:3px;border-radius:11px;background:#070d14;border:1px solid var(--border)}
+.key-btn{width:38px;height:36px;border-radius:8px;border:1px solid var(--border);background:var(--glass2);color:var(--emerald);font-size:12px;font-weight:900}
+.key-val{min-width:46px;text-align:center;font-size:12px;font-weight:900;color:var(--amber)}
+
+/* MANUAL EXECUTION & PLAN SECTION BELOW MAP */
+.exec-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+.exec-stats{font-size:11px;font-weight:800;color:var(--cyan)}
+.progress-track{height:6px;border-radius:99px;background:#070d14;overflow:hidden;margin-bottom:10px}
+.progress-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--emerald));transition:width .22s}
+
+.spotlight{
+  padding:12px;border-radius:14px;margin-bottom:10px;
+  border:1px solid rgba(255,190,11,.32);
+  background:linear-gradient(135deg,rgba(255,190,11,.09),rgba(76,201,240,.04));
+}
+.spot-kicker{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:900;color:var(--amber);letter-spacing:.08em;text-transform:uppercase}
+.spot-route{font-size:21px;font-weight:950;letter-spacing:-.03em;margin:4px 0 2px}
+.spot-names{font-size:12px;font-weight:750;color:var(--text);line-height:1.3}
+.spot-keys{font-size:11px;color:var(--muted);margin-top:4px}
+.spot-btns{display:grid;grid-template-columns:1.25fr .9fr .9fr;gap:6px;margin-top:10px}
+
+.inline-add-step{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin:9px 0}
+.inline-add-step select{min-width:0;height:40px;padding:0 8px;border-radius:10px;border:1px solid var(--border);background:#070d14;color:var(--text);font-size:11px;font-weight:750}
+
+/* LISTS & 2-ROW PORTAL CARDS */
+.list{display:flex;flex-direction:column;gap:7px}
+.rowitem{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:12px;border:1px solid var(--border);background:rgba(255,255,255,.02);min-width:0}
+.rowmain{flex:1;min-width:0}
+.rowtitle{font-size:12px;font-weight:800;line-height:1.3;overflow-wrap:break-word;word-break:normal}
+.rowsub{font-size:10px;color:var(--muted);margin-top:2px;line-height:1.35;overflow-wrap:break-word;word-break:normal}
+.badge-num{width:28px;height:28px;flex:none;border-radius:8px;display:grid;place-items:center;border:1px solid rgba(56,242,175,.32);background:var(--emerald-dim);color:var(--emerald);font-size:10px;font-weight:900}
+.iconbtn{width:38px;height:38px;flex:none;border-radius:10px;border:1px solid var(--border);background:var(--glass2);color:var(--text);font-size:13px;font-weight:900}
+.iconbtn.del{color:#ff9aa1;border-color:rgba(255,89,100,.28)}
+
+.portal-card{display:flex;flex-direction:column;gap:8px;padding:10px 11px;border-radius:13px;border:1px solid var(--border);background:rgba(255,255,255,.025);min-width:0}
+.portal-card-top{display:flex;align-items:flex-start;gap:9px;min-width:0}
+.portal-card-bot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--border)}
+
+.mini-pills{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.mini-p{min-height:28px;padding:3px 8px;border-radius:7px;border:1px solid var(--border);background:#070d14;color:var(--muted);font-size:10px;font-weight:800}
+.mini-p.sel{border-color:var(--emerald);color:var(--emerald);background:var(--emerald-dim)}
+
+/* FORMS & INPUTS */
+.field{margin-bottom:9px;min-width:0}
+.field label{display:block;font-size:10px;font-weight:800;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em}
+.input,.select,.textarea{
+  width:100%;min-width:0;padding:10px 11px;border-radius:11px;
+  border:1px solid var(--border);background:#070d14;color:var(--text);font-size:13px;outline:none;
+}
+.textarea{min-height:132px;resize:vertical;line-height:1.45}
+.input:focus,.select:focus,.textarea:focus{border-color:var(--emerald)}
+.search-in{width:100%;height:40px;padding:0 11px;margin-bottom:8px;border-radius:10px;border:1px solid var(--border);background:#070d14;color:var(--text);font-size:12px}
+.checkline{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:700;color:var(--text);margin:10px 0;min-height:36px}
+.checkline input{width:18px;height:18px;accent-color:var(--emerald);flex:none}
+.filelabel{
+  display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:9px 12px;
+  border-radius:11px;border:1px solid var(--border);background:var(--glass2);color:var(--text);
+  font-size:12px;font-weight:800;cursor:pointer;
+}
+.filelabel input{display:none}
+.empty{padding:14px;text-align:center;border:1px dashed var(--border);border-radius:12px;color:var(--muted);font-size:11px}
+
+/* FLOATING 3-TAB BOTTOM NAV */
+.bottomnav{
+  position:fixed;z-index:1200;left:12px;right:12px;bottom:calc(10px + var(--safe-bottom));
+  max-width:460px;margin:0 auto;padding:5px;border-radius:16px;
+  background:rgba(10,18,28,.92);backdrop-filter:blur(18px);
+  border:1px solid rgba(136,184,224,.22);box-shadow:0 12px 32px rgba(0,0,0,.6);
+  display:grid;grid-template-columns:repeat(3,1fr);gap:4px;
+}
+.navbtn{
+  min-height:46px;border:0;border-radius:12px;background:transparent;color:var(--muted);
+  font-size:11px;font-weight:850;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+}
+.navbtn .ico{font-size:16px;line-height:1}
+.navbtn.active{background:var(--emerald-dim);color:var(--emerald)}
+
+/* MODALS */
+.modal-backdrop{position:fixed;inset:0;z-index:3000;background:rgba(3,7,12,.82);backdrop-filter:blur(8px);display:grid;place-items:center;padding:14px}
+.modal-card{width:100%;max-width:420px;background:var(--glass2);border:1px solid var(--border-hi);border-radius:18px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.7)}
+.modal-title{font-size:15px;font-weight:900;margin:0 0 6px;color:var(--text)}
+.modal-desc{font-size:12px;color:var(--muted);line-height:1.4;margin:0 0 12px;white-space:pre-line}
+
+/* LEAFLET OVERRIDES */
+.leaflet-container{font-family:inherit}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#0e1722;color:var(--text);border:1px solid var(--border)}
+.leaflet-popup-content{font-size:12px;line-height:1.45}
+.link-del-btn{width:100%;margin-top:8px;min-height:36px;border-radius:9px;border:1px solid rgba(255,89,100,.35);background:var(--coral-dim);color:#ff9aa1;font-size:11px;font-weight:850}
+.portal-marker{background:transparent;border:0}
+.portal-marker div{
+  width:28px;height:28px;display:grid;place-items:center;border-radius:9px;
+  background:#0c1724;border:2px solid var(--mcolor,#38f2af);color:#f3fbff;
+  font-weight:900;font-size:10px;box-shadow:0 3px 10px rgba(0,0,0,.5);
+}
+.portal-marker.other div{opacity:.88;border-style:dashed}
+.portal-marker.selected div{background:var(--mcolor,#38f2af);color:#041a11;transform:scale(1.16);opacity:1;border-style:solid}
+
+@media(min-width:860px){
+  .app{padding:16px 20px 92px}
+  .view.active#view-map{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,.85fr);gap:12px;align-items:start}
+  .view.active#view-map .map-topbar{grid-column:1/-1}
+  .view.active#view-map #missionLegend{grid-column:1/-1}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- =================================================================== -->
+  <!-- VIEW 1: MAPA OPERATIVO + EJECUCIÓN MANUAL DEBAJO                    -->
+  <!-- =================================================================== -->
+  <section class="view active" id="view-map">
+    <div class="map-topbar">
+      <select id="missionQuick" class="mission-sel" aria-label="Misión activa"></select>
+      <div class="seg" style="flex:none;width:146px">
+        <button type="button" class="active" data-scope="current">Misión</button>
+        <button type="button" data-scope="all">Todas</button>
+      </div>
+      <button type="button" class="btn cyan icon-sq" id="enterCompactBtn" title="Modo compacto pantalla completa" aria-label="Modo compacto">⛶</button>
+    </div>
+
+    <div id="missionLegend" class="mission-legend hide"></div>
+
+    <!-- MAP CARD -->
+    <div class="card map-shell">
+      <div id="mapWrap">
+        <div id="map" aria-label="Mapa operativo"></div>
+
+        <!-- COMPACT MODE FLOATING HUD -->
+        <div class="compact-hud" id="compactHud">
+          <div class="hud-text">
+            <div class="hud-step" id="hudStepTitle">Sin plan activo</div>
+            <div class="hud-names" id="hudStepSub">Toca un portal para ajustar llaves</div>
+          </div>
+          <button type="button" class="hud-ok" id="hudDoneBtn" title="Completar paso actual">✓</button>
+        </div>
+        <button type="button" class="compact-exit" id="exitCompactBtn" aria-label="Salir de modo compacto" title="Cerrar modo compacto">✕</button>
+
+        <!-- FLOATING MAP PILLS -->
+        <div class="map-overlay-pills">
+          <button type="button" class="map-pill-btn" id="fitMapBtn">◎ Centrar</button>
+          <button type="button" class="map-pill-btn" id="linkModeBtn">＋ Enlazar</button>
+          <button type="button" class="map-pill-btn icon-only" id="undoLinkBtn" title="Deshacer enlace" disabled>↶</button>
+        </div>
+      </div>
+
+      <div class="line-legend">
+        <span><i style="background:var(--coral)"></i>Real</span>
+        <span><i style="background:var(--purple)"></i>Field</span>
+        <span><i style="background:var(--cyan)"></i>Plan</span>
+        <span><i style="background:var(--emerald)"></i>Hecho</span>
+        <span><i style="background:var(--amber)"></i>Actual</span>
+      </div>
+
+      <div id="mapStatus" class="toast-bar">Mapa operativo listo.</div>
+    </div>
+
+    <!-- MANUAL EXECUTION & PLAN SECTION BELOW MAP -->
+    <div class="card" id="manualExecSection">
+      <div class="exec-head">
+        <div class="exec-stats" id="execSummaryStats">0/0 pasos · 0 Fields · 0 llaves faltantes</div>
+        <div style="display:flex;gap:5px">
+          <button type="button" class="btn amber sm" id="openOptimizeBtn">⚡ Optimizar</button>
+          <button type="button" class="btn sm" id="undoStepBtn" title="Deshacer último paso">↶</button>
+        </div>
+      </div>
+
+      <div class="progress-track"><div class="progress-fill" id="execProgressFill"></div></div>
+
+      <!-- ACTIVE STEP SPOTLIGHT -->
+      <div id="activeStepSpotlight"></div>
+
+      <!-- SUB-TABS: SECUENCIA vs LLAVES -->
+      <div class="seg" style="margin-bottom:8px">
+        <button type="button" class="active" data-exectab="seq" id="tabSeqBtn">Secuencia (0)</button>
+        <button type="button" data-exectab="keys" id="tabKeysBtn">Llaves (0)</button>
+      </div>
+
+      <!-- SUB-TAB 1: SECUENCIA + MANUAL STEP BUILDER -->
+      <div id="execPaneSeq">
+        <div class="inline-add-step">
+          <select id="manFromSel" aria-label="Portal origen"></select>
+          <select id="manToSel" aria-label="Portal destino"></select>
+          <button type="button" class="btn cyan sm" id="manAddStepBtn">＋ Paso</button>
+        </div>
+        <div id="planSeqList" class="list"></div>
+      </div>
+
+      <!-- SUB-TAB 2: LLAVES -->
+      <div id="execPaneKeys" class="hide">
+        <div id="keyBalanceList" class="list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FLOATING PORTAL TOUCH BAR -->
+  <div id="portalTouchBar" class="portal-touch-bar hide" role="region" aria-label="Acciones de portal">
+    <div class="ptb-top">
+      <div style="min-width:0;flex:1">
+        <div class="ptb-title" id="ptbTitle">#1 · Portal</div>
+        <div class="ptb-sub" id="ptbSub">Misión · 0.000000, 0.000000</div>
+      </div>
+      <button type="button" class="ptb-close" id="ptbCloseBtn" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="ptb-actions">
+      <div class="key-stepper">
+        <button type="button" class="key-btn" id="ptbKeyMinus">-1</button>
+        <span class="key-val" id="ptbKeyVal">🔑 0</span>
+        <button type="button" class="key-btn" id="ptbKeyPlus">+1</button>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button type="button" class="btn cyan sm" id="ptbLinkBtn">↗ Enlazar</button>
+        <button type="button" class="btn emerald sm hide" id="ptbActivateBtn">Activar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- VIEW 2: PORTALES (CARGA IA / DIRECTA + INVENTARIO)                  -->
+  <!-- =================================================================== -->
+  <section class="view" id="view-portals">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Cargar portales</div>
+        <span class="kicker">WGS84 · Intel · WhatsApp</span>
+      </div>
+      <textarea id="bulkCoords" class="textarea" spellcheck="false" autocapitalize="off" placeholder="Pega coordenadas, enlaces de Google Maps o texto con nombres y llaves:
+39.470100, -0.418900
+Fuente de la plaza;39.470100;-0.418900;2"></textarea>
+
+      <div class="seg" style="margin-top:8px">
+        <button type="button" class="active" data-coordmode="add">Añadir</button>
+        <button type="button" data-coordmode="replace">Reemplazar</button>
+      </div>
+
+      <div class="btn-row" style="margin-top:8px">
+        <button type="button" class="btn cyan" id="importAiBtn">✨ Procesar con IA</button>
+        <button type="button" class="btn emerald" id="importDirectBtn">⌖ Cargar directo</button>
+      </div>
+
+      <div id="importStatus" class="toast-bar">Listo para importar coordenadas.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Portales en misión</div>
+        <span class="pill" id="portalCountBadge">0</span>
+      </div>
+      <input id="portalSearch" class="search-in" type="search" placeholder="Filtrar por nombre o ID…">
+      <div id="portalList" class="list"></div>
+    </div>
+  </section>
+
+  <!-- =================================================================== -->
+  <!-- VIEW 3: MISIONES & RESPALDO                                         -->
+  <!-- =================================================================== -->
+  <section class="view" id="view-missions">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Misiones</div>
+        <span class="pill" id="storageBadge">IndexedDB + Local</span>
+      </div>
+      <div id="missionList" class="list"></div>
+      <div class="btn-row" style="margin-top:10px">
+        <button type="button" class="btn emerald" id="newMissionBtn">＋ Nueva misión</button>
+        <button type="button" class="btn" id="dupMissionBtn">Duplicar</button>
+        <button type="button" class="btn" id="renMissionBtn">Renombrar</button>
+        <button type="button" class="btn coral" id="delMissionBtn">Eliminar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Copia de seguridad y Worker IA</div>
+        <span class="kicker">JSON · Cloudflare</span>
+      </div>
+      <div class="btn-row" style="margin-bottom:8px">
+        <button type="button" class="btn emerald" id="backupDeviceBtn">💾 Guardar copia en dispositivo</button>
+        <label class="filelabel">↑ Importar JSON<input id="importJsonFile" type="file" accept=".json,application/json"></label>
+      </div>
+      <button type="button" class="btn cyan full" id="testWorkerBtn">⚡ Test Worker IA</button>
+      <div id="missionDiagStatus" class="toast-bar">Almacenamiento local activo.</div>
+    </div>
+  </section>
+
+  <!-- FLOATING 3-TAB BOTTOM NAV -->
+  <nav class="bottomnav" aria-label="Navegación principal">
+    <button type="button" class="navbtn active" data-view="map"><span class="ico">⌖</span>Mapa</button>
+    <button type="button" class="navbtn" data-view="portals"><span class="ico">◎</span>Portales</button>
+    <button type="button" class="navbtn" data-view="missions"><span class="ico">▤</span>Misiones</button>
+  </nav>
+</div>
+
+<!-- POST-IMPORT / OPTIMIZE PLAN MODAL -->
+<div id="planModal" class="modal-backdrop hide" role="dialog" aria-modal="true" aria-labelledby="planModalTitle">
+  <div class="modal-card">
+    <h3 class="modal-title" id="planModalTitle">¿Calcular y ejecutar plan óptimo ahora?</h3>
+    <p class="modal-desc" id="planModalDesc">Triangulación geométrica sin cruces priorizando llaves disponibles.</p>
+
+    <div class="field">
+      <label for="optStrategySel">Estrategia</label>
+      <select id="optStrategySel" class="select">
+        <option value="max-fields" selected>Max Fields</option>
+        <option value="balanced">Equilibrado</option>
+        <option value="min-route">Ruta mínima</option>
+      </select>
+    </div>
+
+    <label class="checkline">
+      <input type="checkbox" id="optSbulCheck">
+      SBUL activo (hasta 16 enlaces salientes por portal)
+    </label>
+
+    <div class="btn-row" style="margin-top:12px">
+      <button type="button" class="btn" id="planModalCancelBtn">Solo guardar portales</button>
+      <button type="button" class="btn emerald" id="planModalRunBtn">⚡ Calcular y empezar</button>
+    </div>
+  </div>
+</div>
+
+<!-- IN-APP DIALOG MODAL (NO NATIVE ALERT/CONFIRM/PROMPT) -->
+<div id="dialogModal" class="modal-backdrop hide" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <h3 class="modal-title" id="dlgTitle">Aviso</h3>
+    <p class="modal-desc" id="dlgMsg"></p>
+    <div id="dlgInputs" class="hide"></div>
+    <div class="btn-row" id="dlgBtns"></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+'use strict';
+
+// ============================================================================
+// 1. CONSTANTES, DATOS INICIALES (MISLATA) Y ESTADO GLOBAL
+// ============================================================================
+const WORKER_URL = 'https://ingress-field-desk-api.dev-pcmaplicaciones.workers.dev/';
+const STORE_KEY = 'ingress-field-desk-lite-v1';
+const LEGACY_KEYS = ['ingress-field-desk-lite-v4', 'ingress-field-desk-mobile-v3', 'ingress-field-desk-mobile-v2'];
+const IDB_NAME = 'IngressFieldDeskLiteV1DB';
+const IDB_STORE = 'missions_store';
+
+const DEFAULT_PORTALS = [
+  {id:1,name:'Formas',lat:39.470486,lon:-0.419885,keysAvailable:1},
+  {id:2,name:'Parque Infantil Selvático',lat:39.471508,lon:-0.420637,keysAvailable:0},
+  {id:3,name:'Agencia de Lectura Santa Cecilia',lat:39.471388,lon:-0.419772,keysAvailable:2},
+  {id:4,name:'Central de Correos Mislata',lat:39.471505,lon:-0.419095,keysAvailable:0},
+  {id:5,name:'Espacio Municipal de los Mayores',lat:39.471931,lon:-0.418877,keysAvailable:1},
+  {id:6,name:'Placa homenaje al músico',lat:39.473399,lon:-0.418235,keysAvailable:0},
+  {id:7,name:'Falla Cardenal Benlloch',lat:39.472096,lon:-0.417084,keysAvailable:2},
+  {id:8,name:'Parada Mislata',lat:39.473281,lon:-0.416040,keysAvailable:0},
+  {id:9,name:'Mamá y bebé',lat:39.472785,lon:-0.416222,keysAvailable:1},
+  {id:10,name:'Grafiti Falla El Sur',lat:39.470713,lon:-0.419382,keysAvailable:2},
+  {id:11,name:'Panecillo Feliz',lat:39.470903,lon:-0.418919,keysAvailable:1},
+  {id:12,name:'Pío Pío Pajarón',lat:39.470011,lon:-0.419004,keysAvailable:0}
+];
+const DEFAULT_LINKS = [[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9]];
+const MISSION_PALETTE = ['#38f2af', '#4cc9f0', '#ffbe0b', '#ff5964', '#b589ff', '#ff9f1c', '#2ec4b6', '#f72585'];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uuid = () => 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const normEdge = (a, b) => ({from: Math.min(Number(a), Number(b)), to: Math.max(Number(a), Number(b))});
+const validCoords = (lat, lon) => Number.isFinite(lat) && Number.isFinite(lon) && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180;
+
+let missions = [];
+let currentId = null;
+let map = null;
+let layerGroup = null;
+let markerMap = new Map();
+let selectedOrigin = null;
+let linkMode = false;
+let mapScope = 'current'; // 'current' | 'all'
+let coordMode = 'add';    // 'add' | 'replace'
+let execSubTab = 'seq';   // 'seq' | 'keys'
+let compactMode = false;
+let touchTarget = null;   // { missionId, portalId }
+
+const getMission = () => missions.find(m => m.id === currentId) || missions[0];
+const getPortal = (id, m = getMission()) => m?.portals.find(p => p.id === Number(id));
+const missionColor = idx => MISSION_PALETTE[idx % MISSION_PALETTE.length];
+
+// ============================================================================
+// 2. DIÁLOGO MODAL GENÉRICO (SIN ALERT / CONFIRM / PROMPT)
+// ============================================================================
+function openDialog({title, message = '', inputs = [], buttons = []}) {
+  return new Promise(resolve => {
+    $('dlgTitle').textContent = title;
+    $('dlgMsg').textContent = message;
+    $('dlgMsg').classList.toggle('hide', !message);
+
+    const inpHost = $('dlgInputs');
+    inpHost.replaceChildren();
+    inpHost.classList.toggle('hide', !inputs.length);
+    const refs = {};
+
+    inputs.forEach(item => {
+      const wrap = document.createElement('div');
+      wrap.className = 'field';
+      const lbl = document.createElement('label');
+      lbl.textContent = item.label;
+      const el = document.createElement('input');
+      el.className = 'input';
+      el.type = item.type || 'text';
+      el.value = item.value ?? '';
+      wrap.append(lbl, el);
+      inpHost.append(wrap);
+      refs[item.key] = el;
+    });
+
+    const btnHost = $('dlgBtns');
+    btnHost.replaceChildren();
+    const close = val => { $('dialogModal').classList.add('hide'); resolve(val); };
+
+    buttons.forEach(b => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn ' + (b.cls || '');
+      btn.textContent = b.label;
+      btn.addEventListener('click', () => {
+        if (b.collect) {
+          const data = {};
+          for (const [k, el] of Object.entries(refs)) data[k] = el.value;
+          close(data);
+        } else {
+          close(b.value);
+        }
+      });
+      btnHost.append(btn);
+    });
+
+    $('dialogModal').classList.remove('hide');
+  });
+}
+
+const showAlert = (title, message) => openDialog({
+  title, message,
+  buttons: [{label: 'Entendido', cls: 'emerald', value: true}]
+});
+
+const showConfirm = (title, message, danger = false) => openDialog({
+  title, message,
+  buttons: [
+    {label: 'Cancelar', value: false},
+    {label: 'Confirmar', cls: danger ? 'coral' : 'emerald', value: true}
+  ]
+});
+
+// ============================================================================
+// 3. PERSISTENCIA HÍBRIDA (IndexedDB + localStorage + Storage Persist)
+// ============================================================================
+function openIdb() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) return reject(new Error('IndexedDB no disponible'));
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => {
+      if (!req.result.objectStoreNames.contains(IDB_STORE)) {
+        req.result.createObjectStore(IDB_STORE);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbPut(key, value) {
+  try {
+    const db = await openIdb();
+    await new Promise((res, rej) => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).put(value, key);
+      tx.oncomplete = res;
+      tx.onerror = rej;
+    });
+  } catch (_) {}
+}
+
+async function idbGet(key) {
+  try {
+    const db = await openIdb();
+    return await new Promise((res, rej) => {
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const req = tx.objectStore(IDB_STORE).get(key);
+      req.onsuccess = () => res(req.result ?? null);
+      req.onerror = rej;
+    });
+  } catch (_) { return null; }
+}
+
+async function requestPersistentStorage() {
+  const badge = $('storageBadge');
+  try {
+    if (navigator.storage?.persist) {
+      const granted = await navigator.storage.persist();
+      if (badge) {
+        badge.textContent = granted ? 'Persistente OK' : 'IndexedDB + Local';
+        if (granted) badge.classList.add('ok');
+      }
+    }
+  } catch (_) {}
+}
+
+function createMission(name = 'Mislata · Operación Demo', portals = DEFAULT_PORTALS, existingLinks = DEFAULT_LINKS) {
+  return {
+    id: uuid(),
+    name,
+    updatedAt: new Date().toISOString(),
+    portals: portals.map(p => ({
+      id: Number(p.id),
+      name: String(p.name),
+      lat: Number(p.lat),
+      lon: Number(p.lon),
+      keysAvailable: Math.max(0, Math.floor(Number(p.keysAvailable) || 0))
+    })),
+    existingLinks: existingLinks.map(l => Array.isArray(l) ? normEdge(l[0], l[1]) : normEdge(l.from, l.to)),
+    plan: [],
+    stepStates: {},
+    executionLog: [],
+    linkActionLog: [],
+    fields: []
+  };
+}
+
+function sanitizeMission(raw) {
+  const portals = (Array.isArray(raw.portals) ? raw.portals : [])
+    .map((p, i) => ({
+      id: Number(p.id ?? i + 1),
+      name: String(p.name || `Portal ${i + 1}`).trim(),
+      lat: Number(p.lat),
+      lon: Number(p.lon),
+      keysAvailable: Math.max(0, Math.floor(Number(p.keysAvailable ?? p.keys ?? 0) || 0))
+    }))
+    .filter(p => Number.isInteger(p.id) && p.id > 0 && p.name && validCoords(p.lat, p.lon));
+
+  const validIds = new Set(portals.map(p => p.id));
+  const seenEdges = new Set();
+  const existingLinks = (Array.isArray(raw.existingLinks) ? raw.existingLinks : [])
+    .map(l => normEdge(l.from ?? l.a, l.to ?? l.b))
+    .filter(e => {
+      const k = `${e.from}-${e.to}`;
+      if (e.from === e.to || !validIds.has(e.from) || !validIds.has(e.to) || seenEdges.has(k)) return false;
+      seenEdges.add(k);
+      return true;
+    });
+
+  const plan = (Array.isArray(raw.plan) ? raw.plan : [])
+    .map((s, i) => {
+      const from = Number(s.from), to = Number(s.to), step = Number(s.step ?? i + 1);
+      if (!validIds.has(from) || !validIds.has(to) || from === to) return null;
+      return {
+        step,
+        from,
+        to,
+        keyRequired: s.keyRequired !== false,
+        keyQuantity: Math.max(0, Math.floor(Number(s.keyQuantity ?? 1) || 0)),
+        fieldsClosed: Number(s.fieldsClosed) || 0
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.step - b.step);
+
+  const stepSet = new Set(plan.map(s => s.step));
+  const stepStates = {};
+  for (const [k, v] of Object.entries(raw.stepStates || {})) {
+    if (stepSet.has(Number(k)) && ['done', 'skipped', 'pending'].includes(v)) {
+      stepStates[Number(k)] = v;
+    }
+  }
+  (raw.completedSteps || []).forEach(n => { if (stepSet.has(Number(n))) stepStates[Number(n)] = 'done'; });
+
+  return {
+    id: raw.id || uuid(),
+    name: String(raw.name || 'Misión'),
+    updatedAt: new Date().toISOString(),
+    portals,
+    existingLinks,
+    plan,
+    stepStates,
+    executionLog: Array.isArray(raw.executionLog) ? raw.executionLog.slice(-120) : [],
+    linkActionLog: Array.isArray(raw.linkActionLog) ? raw.linkActionLog.slice(-50) : [],
+    fields: Array.isArray(raw.fields) ? raw.fields : []
+  };
+}
+
+function saveState() {
+  const m = getMission();
+  if (m) m.updatedAt = new Date().toISOString();
+  const snapshot = {missions, currentId};
+  idbPut('snapshot', snapshot);
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(snapshot)); } catch (_) {}
+}
+
+async function loadState() {
+  let raw = null;
+  try {
+    raw = localStorage.getItem(STORE_KEY);
+    if (!raw) {
+      for (const k of LEGACY_KEYS) {
+        const legacy = localStorage.getItem(k);
+        if (legacy) { raw = legacy; break; }
+      }
+    }
+  } catch (_) {}
+
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.missions) && parsed.missions.length) {
+        missions = parsed.missions.map(sanitizeMission);
+        currentId = missions.some(m => m.id === parsed.currentId) ? parsed.currentId : missions[0].id;
+        saveState();
+        return;
+      }
+    } catch (_) {}
+  }
+
+  const fromIdb = await idbGet('snapshot');
+  if (fromIdb && Array.isArray(fromIdb.missions) && fromIdb.missions.length) {
+    missions = fromIdb.missions.map(sanitizeMission);
+    currentId = missions.some(m => m.id === fromIdb.currentId) ? fromIdb.currentId : missions[0].id;
+    saveState();
+    return;
+  }
+
+  const demo = createMission();
+  missions = [demo];
+  currentId = demo.id;
+  saveState();
+}
+
+// ============================================================================
+// 4. MOTOR GEOMÉTRICO DETERMINISTA (computeOptimalPlan)
+// ============================================================================
+function projectToLocalMeters(portals) {
+  const lat0 = portals.reduce((acc, p) => acc + p.lat, 0) / portals.length;
+  const lon0 = portals.reduce((acc, p) => acc + p.lon, 0) / portals.length;
+  const cosLat = Math.cos(lat0 * Math.PI / 180);
+  const R = 6371000;
+  const pts = new Map();
+  portals.forEach(p => {
+    pts.set(p.id, {
+      id: p.id,
+      x: (p.lon - lon0) * (Math.PI / 180) * R * cosLat,
+      y: (p.lat - lat0) * (Math.PI / 180) * R
+    });
+  });
+  return pts;
+}
+
+const orient2D = (a, b, c) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+const onSegment2D = (a, b, c) =>
+  Math.min(a.x, b.x) - 1e-7 <= c.x && c.x <= Math.max(a.x, b.x) + 1e-7 &&
+  Math.min(a.y, b.y) - 1e-7 <= c.y && c.y <= Math.max(a.y, b.y) + 1e-7;
+
+function segmentsIntersect2D(a, b, c, d) {
+  if (a.id === c.id || a.id === d.id || b.id === c.id || b.id === d.id) return false;
+  const o1 = orient2D(a, b, c), o2 = orient2D(a, b, d);
+  const o3 = orient2D(c, d, a), o4 = orient2D(c, d, b);
+  if (((o1 > 1e-7 && o2 < -1e-7) || (o1 < -1e-7 && o2 > 1e-7)) &&
+      ((o3 > 1e-7 && o4 < -1e-7) || (o3 < -1e-7 && o4 > 1e-7))) return true;
+  if (Math.abs(o1) <= 1e-7 && onSegment2D(a, b, c)) return true;
+  if (Math.abs(o2) <= 1e-7 && onSegment2D(a, b, d)) return true;
+  if (Math.abs(o3) <= 1e-7 && onSegment2D(c, d, a)) return true;
+  if (Math.abs(o4) <= 1e-7 && onSegment2D(c, d, b)) return true;
+  return false;
+}
+
+function pointInTriangle2D(p, a, b, c) {
+  if (p.id === a.id || p.id === b.id || p.id === c.id) return false;
+  const d1 = orient2D(p, a, b), d2 = orient2D(p, b, c), d3 = orient2D(p, c, a);
+  return !(((d1 < -1e-6) || (d2 < -1e-6) || (d3 < -1e-6)) && ((d1 > 1e-6) || (d2 > 1e-6) || (d3 > 1e-6)));
+}
+
+function computeKeyPlan(m = getMission()) {
+  const reqMap = new Map();
+  m.plan.forEach(s => {
+    if (s.keyRequired !== false) {
+      reqMap.set(s.to, (reqMap.get(s.to) || 0) + (Number(s.keyQuantity) || 1));
+    }
+  });
+  return [...reqMap.entries()].sort((a, b) => a[0] - b[0]).map(([portalId, required]) => {
+    const available = getPortal(portalId, m)?.keysAvailable || 0;
+    return {
+      portalId,
+      required,
+      available,
+      missing: Math.max(0, required - available)
+    };
+  });
+}
+
+async function computeOptimalPlan(mission = getMission(), options = {}) {
+  const strategy = options.strategy || 'max-fields';
+  const maxOut = options.sbul ? 16 : 8;
+
+  if (!mission || mission.portals.length < 3) {
+    await showAlert('Portales insuficientes', 'Necesitas al menos 3 portales en la misión para triangular Fields.');
+    return false;
+  }
+
+  const pts = projectToLocalMeters(mission.portals);
+  const ids = mission.portals.map(p => p.id);
+  const keyMap = new Map(mission.portals.map(p => [p.id, p.keysAvailable || 0]));
+  const existingSet = new Set(mission.existingLinks.map(l => `${Math.min(l.from, l.to)}-${Math.max(l.from, l.to)}`));
+  const activeEdges = mission.existingLinks.map(l => normEdge(l.from, l.to));
+
+  const crossesAny = (u, v) => {
+    const pu = pts.get(u), pv = pts.get(v);
+    for (const e of activeEdges) {
+      if (segmentsIntersect2D(pu, pv, pts.get(e.from), pts.get(e.to))) return true;
+    }
+    return false;
+  };
+
+  // Ordenar pares candidatos según estrategia y llaves disponibles
+  const candidates = [];
+  for (let i = 0; i < ids.length; i++) {
+    for (let j = i + 1; j < ids.length; j++) {
+      const u = ids[i], v = ids[j], k = `${u}-${v}`;
+      if (existingSet.has(k)) continue;
+      const dist = Math.hypot(pts.get(u).x - pts.get(v).x, pts.get(u).y - pts.get(v).y);
+      const keyBonus = (keyMap.get(u) || 0) + (keyMap.get(v) || 0);
+      candidates.push({u, v, k, dist, keyBonus});
+    }
+  }
+
+  candidates.sort((a, b) => {
+    if (strategy === 'min-route') return a.dist - b.dist;
+    if (strategy === 'balanced') return (a.dist - a.keyBonus * 18) - (b.dist - b.keyBonus * 18);
+    return (a.dist - a.keyBonus * 32) - (b.dist - b.keyBonus * 32);
+  });
+
+  const outCount = new Map(ids.map(id => [id, 0]));
+  const inCount = new Map(ids.map(id => [id, 0]));
+  const chosenLinks = [];
+
+  for (const c of candidates) {
+    if (crossesAny(c.u, c.v)) continue;
+
+    // Dirigir el enlace hacia el portal con mayor superávit de llaves disponibles
+    let from = c.u, to = c.v;
+    const surplusU = (keyMap.get(c.u) || 0) - (inCount.get(c.u) || 0);
+    const surplusV = (keyMap.get(c.v) || 0) - (inCount.get(c.v) || 0);
+    if (surplusU > surplusV) {
+      from = c.v;
+      to = c.u;
+    }
+
+    if ((outCount.get(from) || 0) >= maxOut) {
+      if ((outCount.get(to) || 0) < maxOut) {
+        [from, to] = [to, from];
+      } else {
+        continue;
+      }
+    }
+
+    activeEdges.push(normEdge(from, to));
+    outCount.set(from, (outCount.get(from) || 0) + 1);
+    inCount.set(to, (inCount.get(to) || 0) + 1);
+    chosenLinks.push({from, to, k: c.k});
+  }
+
+  if (!chosenLinks.length) {
+    await showAlert('Sin enlaces válidos', 'Los enlaces existentes bloquean todos los nuevos cruces posibles.');
+    return false;
+  }
+
+  // Detectar triángulos cerrados y calcular profundidad de anidamiento (dentro -> fuera)
+  const adj = new Map(ids.map(id => [id, new Set()]));
+  activeEdges.forEach(e => { adj.get(e.from).add(e.to); adj.get(e.to).add(e.from); });
+
+  const triangles = [];
+  for (let i = 0; i < ids.length; i++) {
+    for (let j = i + 1; j < ids.length; j++) {
+      if (!adj.get(ids[i]).has(ids[j])) continue;
+      for (let k = j + 1; k < ids.length; k++) {
+        if (adj.get(ids[i]).has(ids[k]) && adj.get(ids[j]).has(ids[k])) {
+          const tri = [ids[i], ids[j], ids[k]];
+          const e1 = `${tri[0]}-${tri[1]}`, e2 = `${tri[1]}-${tri[2]}`, e3 = `${tri[0]}-${tri[2]}`;
+          if (existingSet.has(e1) && existingSet.has(e2) && existingSet.has(e3)) continue;
+          triangles.push({portals: tri, edges: [e1, e2, e3], nestingLevel: 0});
+        }
+      }
+    }
+  }
+
+  triangles.forEach(inner => {
+    const [a, b, c] = inner.portals.map(id => pts.get(id));
+    triangles.forEach(outer => {
+      if (inner === outer) return;
+      const [oa, ob, oc] = outer.portals.map(id => pts.get(id));
+      const verticesInside = [a, b, c].filter(pt =>
+        pt.id === oa.id || pt.id === ob.id || pt.id === oc.id || pointInTriangle2D(pt, oa, ob, oc)
+      ).length;
+      if (verticesInside === 3) inner.nestingLevel++;
+    });
+  });
+
+  // Ordenar pasos topológicamente de dentro hacia fuera
+  const builtSet = new Set(existingSet);
+  const remaining = [...chosenLinks];
+  const orderedPlan = [];
+  const fields = [];
+  let lastFrom = null;
+
+  while (remaining.length) {
+    let bestIdx = 0;
+    let bestScore = -Infinity;
+    let bestClosing = [];
+
+    remaining.forEach((edge, idx) => {
+      const closing = triangles.filter(t =>
+        t.edges.includes(edge.k) && t.edges.filter(ek => ek !== edge.k).every(ek => builtSet.has(ek))
+      );
+      const maxNest = closing.length ? Math.max(...closing.map(t => t.nestingLevel)) : 0;
+      const walkDist = (lastFrom && pts.has(lastFrom))
+        ? Math.hypot(pts.get(edge.from).x - pts.get(lastFrom).x, pts.get(edge.from).y - pts.get(lastFrom).y)
+        : 0;
+      const walkWeight = strategy === 'min-route' ? 0.14 : 0.05;
+      const score = closing.length * 100 + maxNest * 40 - walkDist * walkWeight;
+      if (score > bestScore) {
+        bestScore = score;
+        bestIdx = idx;
+        bestClosing = closing;
+      }
+    });
+
+    const chosen = remaining.splice(bestIdx, 1)[0];
+    builtSet.add(chosen.k);
+    lastFrom = chosen.from;
+
+    bestClosing.forEach(t => {
+      const key = t.portals.join('-');
+      if (!fields.some(f => f.portals.join('-') === key)) {
+        fields.push({name: `Field ${fields.length + 1}`, portals: t.portals});
+      }
+    });
+
+    orderedPlan.push({
+      step: orderedPlan.length + 1,
+      from: chosen.from,
+      to: chosen.to,
+      keyRequired: true,
+      keyQuantity: 1,
+      fieldsClosed: bestClosing.length
+    });
+  }
+
+  mission.plan = orderedPlan;
+  mission.fields = fields;
+  mission.stepStates = {};
+  mission.executionLog = [];
+  saveState();
+  renderAll();
+  return true;
+}
+
+// ============================================================================
+// 5. MAPA LEAFLET, MODO COMPACTO Y BARRA FLOTANTE DE PORTAL
+// ============================================================================
+const stepState = (step, m = getMission()) => m.stepStates?.[step] || 'pending';
+const getNextPendingStep = (m = getMission()) => m.plan.find(s => stepState(s.step, m) === 'pending') || null;
+
+function setToast(id, msg, tone = 'ok') {
+  const el = $(id);
+  if (!el) return;
+  el.textContent = msg;
+  el.className = 'toast-bar ' + (tone === 'warn' ? 'warn' : tone === 'err' ? 'err' : '');
+}
+
+function setCompactMode(active) {
+  compactMode = Boolean(active);
+  document.body.classList.toggle('compact-mode', compactMode);
+  if (compactMode) {
+    if (map) map.closePopup();
+    if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
+    syncCompactHud();
+  } else if (document.fullscreenElement && document.exitFullscreen) {
+    document.exitFullscreen().catch(() => {});
+  }
+  setTimeout(() => { if (map) map.invalidateSize({pan: false}); }, 160);
+}
+
+function syncCompactHud() {
+  const m = getMission();
+  const next = getNextPendingStep(m);
+  if (next) {
+    const a = getPortal(next.from, m), b = getPortal(next.to, m);
+    $('hudStepTitle').textContent = `Paso ${next.step}/${m.plan.length}: ${next.from} → ${next.to}`;
+    $('hudStepSub').textContent = `${a?.name || next.from} → ${b?.name || next.to}`;
+    $('hudDoneBtn').disabled = false;
+  } else if (m.plan.length) {
+    $('hudStepTitle').textContent = 'Plan completado';
+    $('hudStepSub').textContent = `${m.plan.length}/${m.plan.length} enlaces ejecutados`;
+    $('hudDoneBtn').disabled = true;
+  } else {
+    $('hudStepTitle').textContent = m.name;
+    $('hudStepSub').textContent = 'Toca un portal para ajustar llaves';
+    $('hudDoneBtn').disabled = true;
+  }
+}
+
+function openPortalTouchBar(missionId, portalId) {
+  const m = missions.find(x => x.id === missionId);
+  const p = m?.portals.find(x => x.id === portalId);
+  if (!m || !p) return;
+
+  touchTarget = {missionId: m.id, portalId: p.id};
+  const color = missionColor(missions.findIndex(x => x.id === m.id));
+  const isCurrent = m.id === currentId;
+
+  $('ptbTitle').innerHTML = `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${color};margin-right:6px"></span>#${p.id} · ${esc(p.name)}`;
+  $('ptbSub').textContent = `${m.name} · ${p.lat.toFixed(6)}, ${p.lon.toFixed(6)}`;
+  $('ptbKeyVal').textContent = `🔑 ${p.keysAvailable || 0}`;
+  $('ptbLinkBtn').classList.toggle('hide', !isCurrent);
+  $('ptbActivateBtn').classList.toggle('hide', isCurrent);
+  $('portalTouchBar').classList.remove('hide');
+}
+
+function closePortalTouchBar() {
+  touchTarget = null;
+  $('portalTouchBar').classList.add('hide');
+}
+
+function updatePortalKeys(missionId, portalId, delta) {
+  const m = missions.find(x => x.id === missionId);
+  const p = m?.portals.find(x => x.id === portalId);
+  if (!m || !p) return;
+  p.keysAvailable = Math.max(0, (Number(p.keysAvailable) || 0) + delta);
+  saveState();
+  if (touchTarget?.missionId === missionId && touchTarget?.portalId === portalId) {
+    $('ptbKeyVal').textContent = `🔑 ${p.keysAvailable}`;
+  }
+  renderPortals();
+  renderManualExec();
+  renderMap();
+}
+
+function initMap() {
+  if (!window.L) {
+    $('map').innerHTML = '<div style="padding:18px;color:#111;font-weight:700">Sin conexión para cargar mapa. Datos locales disponibles.</div>';
+    return;
+  }
+  map = L.map('map', {zoomControl: true, preferCanvas: true}).setView([39.471, -0.4187], 16);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 20, attribution: '© OpenStreetMap'}).addTo(map);
+  layerGroup = L.layerGroup().addTo(map);
+  renderMap();
+  fitMapBounds();
+}
+
+function buildPortalIcon(id, color, isSelected, isOther) {
+  return L.divIcon({
+    className: 'portal-marker' + (isSelected ? ' selected' : '') + (isOther ? ' other' : ''),
+    html: `<div style="--mcolor:${color}">${esc(id)}</div>`,
+    iconSize: [28, 28],
+    iconAnchor: [14, 14]
+  });
+}
+
+function renderMap() {
+  const activeM = getMission();
+  if (!map || !activeM || !window.L || !layerGroup) return;
+  layerGroup.clearLayers();
+  markerMap.clear();
+
+  const legend = $('missionLegend');
+  if (mapScope === 'all') {
+    legend.classList.remove('hide');
+    legend.replaceChildren();
+    missions.forEach((m, idx) => {
+      const chip = document.createElement('span');
+      chip.className = 'm-chip';
+      chip.innerHTML = `<i style="background:${missionColor(idx)}"></i>${esc(m.name)}`;
+      legend.append(chip);
+    });
+  } else {
+    legend.classList.add('hide');
+  }
+
+  const missionsToDraw = mapScope === 'all' ? missions : [activeM];
+
+  missionsToDraw.forEach(m => {
+    const idx = missions.findIndex(x => x.id === m.id);
+    const mColor = missionColor(idx);
+    const isCurrent = m.id === activeM.id;
+
+    // 1. Fields
+    (m.fields || []).forEach(f => {
+      const pts = (f.portals || []).map(id => getPortal(id, m)).filter(Boolean);
+      if (pts.length === 3) {
+        L.polygon(pts.map(p => [p.lat, p.lon]), {
+          color: isCurrent ? '#b589ff' : mColor,
+          weight: isCurrent ? 2 : 1.5,
+          opacity: isCurrent ? .8 : .45,
+          fillColor: isCurrent ? '#b589ff' : mColor,
+          fillOpacity: isCurrent ? .09 : .05,
+          interactive: false
+        }).addTo(layerGroup);
+      }
+    });
+
+    // 2. Plan links
+    const next = isCurrent ? getNextPendingStep(m) : null;
+    m.plan.forEach(s => {
+      const st = stepState(s.step, m);
+      const isNext = next?.step === s.step;
+      const color = !isCurrent ? mColor
+        : st === 'done' ? '#38f2af'
+        : st === 'skipped' ? '#7e98b0'
+        : isNext ? '#ffbe0b'
+        : '#4cc9f0';
+      const p1 = getPortal(s.from, m), p2 = getPortal(s.to, m);
+      if (p1 && p2) {
+        L.polyline([[p1.lat, p1.lon], [p2.lat, p2.lon]], {
+          color,
+          weight: isNext ? 6 : (isCurrent ? 4 : 2.5),
+          opacity: isNext ? 1 : (isCurrent ? .75 : .45),
+          interactive: false
+        }).addTo(layerGroup);
+      }
+    });
+
+    // 3. Existing real links
+    m.existingLinks.forEach(link => {
+      const p1 = getPortal(link.from, m), p2 = getPortal(link.to, m);
+      if (!p1 || !p2) return;
+      const pts = [[p1.lat, p1.lon], [p2.lat, p2.lon]];
+      if (isCurrent) {
+        const hit = L.polyline(pts, {color: '#ff5964', weight: 24, opacity: .015, interactive: true, bubblingMouseEvents: false}).addTo(layerGroup);
+        hit.bindPopup(`<strong>Enlace real ${link.from} ↔ ${link.to}</strong><button type="button" class="link-del-btn" data-del-link="1">Eliminar enlace</button>`);
+        hit.on('popupopen', ev => {
+          ev.popup.getElement()?.querySelector('[data-del-link]')?.addEventListener('click', () => {
+            map.closePopup();
+            removeExistingLink(link.from, link.to);
+          });
+        });
+      }
+      L.polyline(pts, {
+        color: isCurrent ? '#ff5964' : mColor,
+        weight: isCurrent ? 4 : 2.5,
+        opacity: isCurrent ? .95 : .6,
+        interactive: false
+      }).addTo(layerGroup);
+    });
+
+    // 4. Portals
+    m.portals.forEach(p => {
+      const marker = L.marker([p.lat, p.lon], {
+        icon: buildPortalIcon(p.id, isCurrent ? '#38f2af' : mColor, isCurrent && p.id === selectedOrigin, !isCurrent),
+        zIndexOffset: isCurrent ? 1000 : 500
+      }).addTo(layerGroup);
+      marker.on('click', () => onMapPortalTap(m.id, p.id));
+      if (isCurrent) markerMap.set(p.id, marker);
+    });
+  });
+
+  $('undoLinkBtn').disabled = !(activeM.linkActionLog && activeM.linkActionLog.length);
+  $('linkModeBtn').textContent = linkMode ? 'Cancelar' : '＋ Enlazar';
+  $('linkModeBtn').classList.toggle('active-link', linkMode);
+  syncCompactHud();
+}
+
+function toggleLinkMode() {
+  if (linkMode) {
+    linkMode = false;
+    selectedOrigin = null;
+    renderMap();
+    setToast('mapStatus', 'Modo enlace cancelado.');
+    return;
+  }
+  if (getMission().portals.length < 2) {
+    setToast('mapStatus', 'Necesitas al menos 2 portales.', 'warn');
+    return;
+  }
+  linkMode = true;
+  selectedOrigin = null;
+  renderMap();
+  setToast('mapStatus', 'Toca portal origen y después destino en el mapa.', 'warn');
+}
+
+function onMapPortalTap(missionId, portalId) {
+  openPortalTouchBar(missionId, portalId);
+
+  if (missionId !== currentId) {
+    setToast('mapStatus', 'Portal de otra misión. Pulsa «Activar» para operar en ella.', 'warn');
+    return;
+  }
+  if (!linkMode) {
+    setToast('mapStatus', `Portal #${portalId} seleccionado.`);
+    return;
+  }
+  if (selectedOrigin === null) {
+    selectedOrigin = portalId;
+    renderMap();
+    setToast('mapStatus', `Origen #${portalId} fijado. Toca el destino.`, 'warn');
+    return;
+  }
+  if (selectedOrigin === portalId) {
+    selectedOrigin = null;
+    linkMode = false;
+    renderMap();
+    setToast('mapStatus', 'Enlace cancelado.');
+    return;
+  }
+  const from = selectedOrigin;
+  selectedOrigin = null;
+  linkMode = false;
+  addExistingLink(from, portalId);
+}
+
+function addExistingLink(a, b) {
+  const m = getMission();
+  if (Number(a) === Number(b)) return;
+  const edge = normEdge(a, b);
+  if (m.existingLinks.some(e => e.from === edge.from && e.to === edge.to)) {
+    setToast('mapStatus', 'Ese enlace ya está registrado.', 'warn');
+    return;
+  }
+  m.existingLinks.push(edge);
+  m.linkActionLog = [...(m.linkActionLog || []), {action: 'add', edge}].slice(-50);
+  saveState();
+  renderAll();
+  setToast('mapStatus', `Enlace real añadido: ${edge.from} ↔ ${edge.to}.`);
+}
+
+function removeExistingLink(a, b) {
+  const m = getMission(), edge = normEdge(a, b), prevLen = m.existingLinks.length;
+  m.existingLinks = m.existingLinks.filter(e => e.from !== edge.from || e.to !== edge.to);
+  if (m.existingLinks.length === prevLen) return;
+  m.linkActionLog = [...(m.linkActionLog || []), {action: 'remove', edge}].slice(-50);
+  saveState();
+  renderAll();
+  setToast('mapStatus', `Enlace ${edge.from} ↔ ${edge.to} eliminado.`);
+}
+
+function undoLinkAction() {
+  const m = getMission(), act = m.linkActionLog?.pop();
+  if (!act) return;
+  const edge = normEdge(act.edge.from, act.edge.to);
+  if (act.action === 'add') {
+    m.existingLinks = m.existingLinks.filter(e => e.from !== edge.from || e.to !== edge.to);
+  } else if (!m.existingLinks.some(e => e.from === edge.from && e.to === edge.to)) {
+    m.existingLinks.push(edge);
+  }
+  saveState();
+  renderAll();
+  setToast('mapStatus', `Enlace ${edge.from} ↔ ${edge.to} revertido.`);
+}
+
+function fitMapBounds(subset = null) {
+  if (!map) return;
+  const pts = subset || (mapScope === 'all' ? missions.flatMap(m => m.portals) : getMission().portals);
+  if (!pts.length) return;
+  if (pts.length === 1) {
+    map.setView([pts[0].lat, pts[0].lon], 18);
+    return;
+  }
+  map.fitBounds(L.latLngBounds(pts.map(p => [p.lat, p.lon])), {padding: [34, 34], maxZoom: 18});
+}
+
+// ============================================================================
+// 6. EJECUCIÓN MANUAL Y SECUENCIA DEBAJO DEL MAPA
+// ============================================================================
+function setStepStatus(step, status) {
+  const m = getMission();
+  const prev = stepState(step, m);
+  if (prev === status) return;
+  m.executionLog = [...(m.executionLog || []), {step, from: prev, to: status}].slice(-120);
+  m.stepStates = m.stepStates || {};
+  if (status === 'pending') delete m.stepStates[step];
+  else m.stepStates[step] = status;
+  saveState();
+  renderAll();
+  setToast('mapStatus', `Paso ${step}: ${status === 'done' ? 'hecho' : status === 'skipped' ? 'omitido' : 'pendiente'}.`);
+}
+
+function undoLastStep() {
+  const m = getMission(), act = m.executionLog?.pop();
+  if (!act) {
+    setToast('mapStatus', 'No hay acciones recientes de pasos.', 'warn');
+    return;
+  }
+  m.stepStates = m.stepStates || {};
+  if (act.from === 'pending') delete m.stepStates[act.step];
+  else m.stepStates[act.step] = act.from;
+  saveState();
+  renderAll();
+  setToast('mapStatus', `Paso ${act.step} restaurado.`);
+}
+
+function renderManualExec() {
+  const m = getMission();
+  const total = m.plan.length;
+  const doneCount = m.plan.filter(s => stepState(s.step, m) === 'done').length;
+  const pct = total ? Math.round((doneCount / total) * 100) : 0;
+  const kp = computeKeyPlan(m);
+  const missingKeysTotal = kp.reduce((acc, k) => acc + k.missing, 0);
+
+  $('execSummaryStats').textContent = `${doneCount}/${total} pasos · ${m.fields.length} Fields · ${missingKeysTotal} llaves faltantes`;
+  $('execProgressFill').style.width = `${pct}%`;
+  $('tabSeqBtn').textContent = `Secuencia (${total})`;
+  $('tabKeysBtn').textContent = `Llaves (${kp.length})`;
+
+  // Active Step Spotlight
+  const spot = $('activeStepSpotlight');
+  spot.replaceChildren();
+  const next = getNextPendingStep(m);
+
+  if (!total) {
+    spot.innerHTML = `<div class="empty" style="margin-bottom:10px">Sin plan activo. Pulsa <strong>⚡ Optimizar</strong> o añade pasos manualmente abajo.</div>`;
+  } else if (!next) {
+    spot.innerHTML = `
+      <div class="spotlight">
+        <div class="spot-kicker"><span>Secuencia completada</span><span>100%</span></div>
+        <div class="spot-route" style="font-size:17px;color:var(--emerald)">✓ Todos los pasos finalizados</div>
+      </div>
+    `;
+  } else {
+    const a = getPortal(next.from, m), b = getPortal(next.to, m);
+    const destAvail = b?.keysAvailable || 0;
+    spot.innerHTML = `
+      <div class="spotlight">
+        <div class="spot-kicker">
+          <span>Paso ${next.step} de ${total}</span>
+          <span>${next.fieldsClosed ? '+' + next.fieldsClosed + ' Field' : 'Enlace base'}</span>
+        </div>
+        <div class="spot-route">${next.from} → ${next.to}</div>
+        <div class="spot-names">${esc(a?.name || 'Portal ' + next.from)} → ${esc(b?.name || 'Portal ' + next.to)}</div>
+        <div class="spot-keys">Llave destino (#${next.to}): <strong>${destAvail} disponibles</strong></div>
+        <div class="spot-btns">
+          <button type="button" class="btn emerald" id="spotDoneBtn">✓ Hecho</button>
+          <button type="button" class="btn" id="spotSkipBtn">Omitir</button>
+          <button type="button" class="btn cyan" id="spotMapsBtn">↗ Maps</button>
+        </div>
+      </div>
+    `;
+    $('spotDoneBtn').addEventListener('click', () => setStepStatus(next.step, 'done'));
+    $('spotSkipBtn').addEventListener('click', () => setStepStatus(next.step, 'skipped'));
+    $('spotMapsBtn').addEventListener('click', () => {
+      if (a) window.open(`https://www.google.com/maps/dir/?api=1&destination=${a.lat},${a.lon}`, '_blank', 'noopener');
+    });
+  }
+
+  // Inline Manual Step Selectors
+  const fromSel = $('manFromSel'), toSel = $('manToSel');
+  const prevF = fromSel.value, prevT = toSel.value;
+  fromSel.replaceChildren();
+  toSel.replaceChildren();
+  m.portals.forEach(p => {
+    const o1 = document.createElement('option');
+    o1.value = p.id; o1.textContent = `#${p.id} ${p.name}`;
+    const o2 = o1.cloneNode(true);
+    fromSel.append(o1);
+    toSel.append(o2);
+  });
+  if ([...fromSel.options].some(o => o.value === prevF)) fromSel.value = prevF;
+  if ([...toSel.options].some(o => o.value === prevT)) toSel.value = prevT;
+  else if (toSel.options.length > 1) toSel.selectedIndex = 1;
+
+  // Sub-tab 1: Secuencia
+  const seqList = $('planSeqList');
+  seqList.replaceChildren();
+  if (!total) {
+    seqList.innerHTML = '<div class="empty">Sin pasos en la secuencia.</div>';
+  } else {
+    m.plan.forEach(s => {
+      const st = stepState(s.step, m);
+      const isNext = next?.step === s.step;
+      const a = getPortal(s.from, m), b = getPortal(s.to, m);
+      const row = document.createElement('div');
+      row.className = 'rowitem';
+      row.style.alignItems = 'flex-start';
+      row.innerHTML = `
+        <span class="badge-num">${s.step}</span>
+        <div class="rowmain">
+          <div class="rowtitle">${s.from} → ${s.to} <span class="pill ${st === 'done' ? 'ok' : isNext ? 'warn' : ''}">${st === 'done' ? 'Hecho' : st === 'skipped' ? 'Omitido' : isNext ? 'Actual' : 'Pendiente'}</span></div>
+          <div class="rowsub">${esc(a?.name || '')} → ${esc(b?.name || '')}</div>
+          <div class="mini-pills">
+            <button type="button" data-st="done" class="mini-p ${st === 'done' ? 'sel' : ''}">Hecho</button>
+            <button type="button" data-st="pending" class="mini-p ${st === 'pending' ? 'sel' : ''}">Pendiente</button>
+            <button type="button" data-st="skipped" class="mini-p ${st === 'skipped' ? 'sel' : ''}">Omitir</button>
+          </div>
+        </div>
+        <button type="button" class="iconbtn del" title="Eliminar paso">×</button>
+      `;
+      row.querySelectorAll('.mini-p').forEach(btn => btn.addEventListener('click', () => setStepStatus(s.step, btn.dataset.st)));
+      row.querySelector('.del').addEventListener('click', () => {
+        m.plan = m.plan.filter(x => x.step !== s.step).map((x, idx) => ({...x, step: idx + 1}));
+        m.stepStates = {};
+        m.executionLog = [];
+        saveState();
+        renderAll();
+      });
+      seqList.append(row);
+    });
+  }
+
+  // Sub-tab 2: Llaves
+  const keyList = $('keyBalanceList');
+  keyList.replaceChildren();
+  if (!kp.length) {
+    keyList.innerHTML = '<div class="empty">Calcula o añade pasos para ver el balance de llaves.</div>';
+  } else {
+    kp.forEach(item => {
+      const p = getPortal(item.portalId, m);
+      const row = document.createElement('div');
+      row.className = 'rowitem';
+      row.innerHTML = `
+        <span class="badge-num">${item.portalId}</span>
+        <div class="rowmain">
+          <div class="rowtitle">${esc(p?.name || 'Portal ' + item.portalId)}</div>
+          <div class="rowsub">Necesarias: ${item.required} · Disponibles: ${item.available}</div>
+        </div>
+        <span class="pill ${item.missing ? 'warn' : 'ok'}">${item.missing ? 'Faltan ' + item.missing : 'OK'}</span>
+      `;
+      keyList.append(row);
+    });
+  }
+}
+
+// ============================================================================
+// 7. IMPORTACIÓN DE COORDENADAS (IA WORKER + DIRECTA) & MODAL DE PLAN
+// ============================================================================
+function openPlanModal() {
+  const m = getMission();
+  if (m.portals.length < 3) {
+    setToast('mapStatus', 'Añade al menos 3 portales para optimizar.', 'warn');
+    return;
+  }
+  $('planModalDesc').textContent = `Misión «${m.name}» (${m.portals.length} portales). Triangulación geométrica sin cruces priorizando llaves disponibles.`;
+  $('planModal').classList.remove('hide');
+}
+
+function closePlanModal() {
+  $('planModal').classList.add('hide');
+}
+
+const isNumericToken = s => /^-?\d+(?:[.,]\d+)?$/.test(String(s).trim());
+const parseCoordNum = s => Number(String(s ?? '').trim().replace(/^(-?\d+),(\d+)$/, '$1.$2'));
+
+function parseCoordinateLine(line, fallbackId) {
+  const clean = String(line || '').trim().replace(/^[•*\-]+\s*/, '');
+  if (!clean || /^\s*(#|\/\/)/.test(clean)) return null;
+
+  let id = null, name = '', lat = NaN, lon = NaN, keysAvailable = 0;
+  const parts = clean.split(/[;\t|]/).map(x => x.trim()).filter((x, i, arr) => !(x === '' && i === arr.length - 1));
+
+  if (parts.length === 2 && isNumericToken(parts[0]) && isNumericToken(parts[1])) {
+    lat = parseCoordNum(parts[0]);
+    lon = parseCoordNum(parts[1]);
+  } else if (parts.length >= 4 && /^\d+$/.test(parts[0]) && !isNumericToken(parts[1]) && isNumericToken(parts[2]) && isNumericToken(parts[3])) {
+    id = Number(parts[0]);
+    name = parts[1];
+    lat = parseCoordNum(parts[2]);
+    lon = parseCoordNum(parts[3]);
+    if (parts[4] !== undefined && parts[4] !== '') keysAvailable = parseCoordNum(parts[4]);
+  } else if (parts.length >= 3 && isNumericToken(parts[1]) && isNumericToken(parts[2])) {
+    name = parts[0];
+    lat = parseCoordNum(parts[1]);
+    lon = parseCoordNum(parts[2]);
+    if (parts[3] !== undefined && parts[3] !== '') keysAvailable = parseCoordNum(parts[3]);
+  } else {
+    let m = clean.match(/!3d(-?\d{1,3}(?:\.\d+)?)!4d(-?\d{1,3}(?:\.\d+)?)/i) || clean.match(/pll=(-?\d{1,3}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)/i);
+    let idx = 0;
+    if (!m) {
+      const re = /(-?\d{1,3}(?:[.,]\d+)?)\s*(?:,|;|\s)\s*(-?\d{1,3}(?:[.,]\d+)?)/g;
+      let cand;
+      while ((cand = re.exec(clean)) !== null) {
+        const a = parseCoordNum(cand[1]), b = parseCoordNum(cand[2]);
+        if (validCoords(a, b) || validCoords(b, a)) { m = cand; idx = cand.index; break; }
+      }
+    }
+    if (!m) return {error: `Coordenadas no reconocidas en: ${clean}`};
+    lat = parseCoordNum(m[1]);
+    lon = parseCoordNum(m[2]);
+    if (!validCoords(lat, lon) && validCoords(lon, lat)) [lat, lon] = [lon, lat];
+    let prefix = idx ? clean.slice(0, idx) : '';
+    prefix = prefix.replace(/https?:\/\/\S+/gi, '').replace(/[|,;:@\-–—]+\s*$/, '').trim();
+    const idMatch = prefix.match(/^#?(\d+)\s*[.)\-:]\s*(.*)$/);
+    if (idMatch) { id = Number(idMatch[1]); name = idMatch[2].trim(); }
+    else name = prefix;
+  }
+
+  if (!validCoords(lat, lon) && validCoords(lon, lat)) [lat, lon] = [lon, lat];
+  if (!validCoords(lat, lon)) return {error: `Coordenadas fuera de rango: ${clean}`};
+  if (!Number.isInteger(keysAvailable) || keysAvailable < 0) keysAvailable = 0;
+  if (!name) name = `Portal ${id || fallbackId}`;
+  return {id: id || fallbackId, name: name.trim(), lat, lon, keysAvailable};
+}
+
+async function handleDirectImport() {
+  const raw = $('bulkCoords').value.trim();
+  if (!raw) return;
+
+  const m = getMission();
+  const lines = raw.split(/\r?\n/);
+  const parsed = [];
+  const errors = [];
+  const seenIds = new Set();
+  const existingIds = new Set(m.portals.map(p => p.id));
+  let nextId = coordMode === 'replace' ? 1 : Math.max(0, ...m.portals.map(p => p.id)) + 1;
+
+  lines.forEach((line, idx) => {
+    if (!line.trim() || /^\s*(#|\/\/)/.test(line)) return;
+    const item = parseCoordinateLine(line, nextId);
+    if (item?.error) { errors.push(`Línea ${idx + 1}: ${item.error}`); return; }
+    if (!item) return;
+    if (seenIds.has(item.id)) { errors.push(`Línea ${idx + 1}: ID duplicado (${item.id})`); return; }
+    seenIds.add(item.id);
+    parsed.push(item);
+    nextId = Math.max(nextId, item.id + 1);
+  });
+
+  if (errors.length) {
+    setToast('importStatus', errors[0], 'err');
+    return;
+  }
+  if (!parsed.length) return;
+
+  if (coordMode === 'add') {
+    const conflicts = parsed.filter(p => existingIds.has(p.id));
+    if (conflicts.length) {
+      setToast('importStatus', `IDs ya existentes: ${conflicts.map(p => p.id).join(', ')}`, 'err');
+      return;
+    }
+  } else {
+    const ok = await showConfirm('Reemplazar portales', `Se reemplazarán los ${m.portals.length} portales actuales por ${parsed.length} nuevos. ¿Continuar?`, true);
+    if (!ok) return;
+    m.portals = [];
+    m.existingLinks = [];
+    m.plan = [];
+    m.stepStates = {};
+    m.executionLog = [];
+    m.linkActionLog = [];
+    m.fields = [];
+    coordMode = 'add';
+    document.querySelectorAll('[data-coordmode]').forEach(b => b.classList.toggle('active', b.dataset.coordmode === 'add'));
+  }
+
+  m.portals.push(...parsed);
+  saveState();
+  renderAll();
+  $('bulkCoords').value = '';
+  setToast('importStatus', `✓ ${parsed.length} portal(es) cargado(s).`);
+
+  if (m.portals.length >= 3) {
+    openPlanModal();
+  } else {
+    switchView('map');
+    setTimeout(() => { if (map) { map.invalidateSize({pan: false}); fitMapBounds(parsed); } }, 220);
+  }
+}
+
+async function handleAiImport() {
+  const raw = $('bulkCoords').value.trim();
+  if (!raw) return;
+
+  const btn = $('importAiBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Procesando…';
+  setToast('importStatus', 'Enviando texto a Worker IA (Gemini)…', 'warn');
+
+  try {
+    const m = getMission();
+    const res = await fetch(WORKER_URL, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({text: raw, existingPortals: m.portals})
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data?.error || `HTTP ${res.status}`);
+    if (!Array.isArray(data?.portals) || !data.portals.length) {
+      throw new Error('No se encontraron portales con coordenadas válidas.');
+    }
+
+    if (coordMode === 'replace') {
+      const ok = await showConfirm('Reemplazar portales', `Se sustituirán los ${m.portals.length} portales actuales por ${data.portals.length} detectados por la IA. ¿Continuar?`, true);
+      if (!ok) return;
+      m.portals = [];
+      m.existingLinks = [];
+      m.plan = [];
+      m.stepStates = {};
+      m.executionLog = [];
+      m.linkActionLog = [];
+      m.fields = [];
+      coordMode = 'add';
+      document.querySelectorAll('[data-coordmode]').forEach(b => b.classList.toggle('active', b.dataset.coordmode === 'add'));
+    }
+
+    let nextId = Math.max(0, ...m.portals.map(p => p.id)) + 1;
+    const added = [];
+    for (const item of data.portals) {
+      const lat = Number(item.lat), lon = Number(item.lon);
+      if (!validCoords(lat, lon)) continue;
+      const p = {
+        id: nextId++,
+        name: String(item.name || `Portal ${nextId - 1}`).trim(),
+        lat,
+        lon,
+        keysAvailable: Math.max(0, Math.floor(Number(item.keysAvailable) || 0))
+      };
+      m.portals.push(p);
+      added.push(p);
+    }
+
+    if (!added.length) throw new Error('Ninguna coordenada válida en respuesta IA.');
+
+    saveState();
+    renderAll();
+    $('bulkCoords').value = '';
+    setToast('importStatus', `✨ IA completada: ${added.length} portal(es) importado(s).`);
+
+    if (m.portals.length >= 3) {
+      openPlanModal();
+    } else {
+      switchView('map');
+      setTimeout(() => { if (map) { map.invalidateSize({pan: false}); fitMapBounds(added); } }, 220);
+    }
+  } catch (err) {
+    setToast('importStatus', `Error IA: ${err.message}`, 'err');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '✨ Procesar con IA';
+  }
+}
+
+function renderPortals() {
+  const m = getMission();
+  const q = $('portalSearch').value.trim().toLocaleLowerCase('es');
+  $('portalCountBadge').textContent = m.portals.length;
+  const host = $('portalList');
+  host.replaceChildren();
+
+  const filtered = m.portals.filter(p => String(p.id).includes(q) || p.name.toLocaleLowerCase('es').includes(q));
+  if (!filtered.length) {
+    host.innerHTML = '<div class="empty">Sin portales que coincidan.</div>';
+    return;
+  }
+
+  filtered.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'portal-card';
+    card.innerHTML = `
+      <div class="portal-card-top">
+        <span class="badge-num">${p.id}</span>
+        <div class="rowmain">
+          <div class="rowtitle">${esc(p.name)}</div>
+          <div class="rowsub">${p.lat.toFixed(6)}, ${p.lon.toFixed(6)}</div>
+        </div>
+      </div>
+      <div class="portal-card-bot">
+        <div class="key-stepper">
+          <button type="button" class="key-btn" data-d="-1">-1</button>
+          <span class="key-val">🔑 ${p.keysAvailable || 0}</span>
+          <button type="button" class="key-btn" data-d="1">+1</button>
+        </div>
+        <div style="display:flex;gap:5px">
+          <button type="button" class="iconbtn" data-act="focus" title="Ver en mapa">⌖</button>
+          <button type="button" class="iconbtn" data-act="edit" title="Editar">✎</button>
+          <button type="button" class="iconbtn del" data-act="del" title="Eliminar">×</button>
+        </div>
+      </div>
+    `;
+
+    card.querySelectorAll('.key-btn').forEach(b =>
+      b.addEventListener('click', () => updatePortalKeys(m.id, p.id, Number(b.dataset.d)))
+    );
+    card.querySelector('[data-act="focus"]').addEventListener('click', () => {
+      switchView('map');
+      setTimeout(() => {
+        if (map) {
+          map.invalidateSize({pan: false});
+          map.setView([p.lat, p.lon], 19);
+          openPortalTouchBar(m.id, p.id);
+        }
+      }, 220);
+    });
+    card.querySelector('[data-act="edit"]').addEventListener('click', async () => {
+      const res = await openDialog({
+        title: `Editar Portal #${p.id}`,
+        inputs: [
+          {key: 'name', label: 'Nombre', value: p.name},
+          {key: 'lat', label: 'Latitud', value: String(p.lat)},
+          {key: 'lon', label: 'Longitud', value: String(p.lon)},
+          {key: 'keys', label: 'Llaves disponibles', type: 'number', value: String(p.keysAvailable || 0)}
+        ],
+        buttons: [
+          {label: 'Cancelar', value: null},
+          {label: 'Guardar', cls: 'emerald', collect: true}
+        ]
+      });
+      if (!res) return;
+      const la = Number(res.lat), lo = Number(res.lon), k = Number(res.keys);
+      if (!res.name.trim() || !validCoords(la, lo) || !Number.isInteger(k) || k < 0) return;
+      Object.assign(p, {name: res.name.trim(), lat: la, lon: lo, keysAvailable: k});
+      saveState();
+      renderAll();
+    });
+    card.querySelector('[data-act="del"]').addEventListener('click', async () => {
+      const ok = await showConfirm(`Eliminar #${p.id}`, `¿Eliminar «${p.name}» de esta misión?`, true);
+      if (!ok) return;
+      m.portals = m.portals.filter(x => x.id !== p.id);
+      m.existingLinks = m.existingLinks.filter(x => x.from !== p.id && x.to !== p.id);
+      m.plan = m.plan.filter(x => x.from !== p.id && x.to !== p.id);
+      if (touchTarget?.portalId === p.id) closePortalTouchBar();
+      saveState();
+      renderAll();
+    });
+    host.append(card);
+  });
+}
+
+// ============================================================================
+// 8. MISIONES, RESPALDO NATIVO ANDROID & NAVEGACIÓN
+// ============================================================================
+function renderMissions() {
+  const host = $('missionList');
+  host.replaceChildren();
+  missions.forEach((m, idx) => {
+    const active = m.id === currentId;
+    const color = missionColor(idx);
+    const row = document.createElement('div');
+    row.className = 'rowitem';
+    row.innerHTML = `
+      <span class="badge-num" style="border-color:${color};color:${color}">${active ? '✓' : idx + 1}</span>
+      <div class="rowmain">
+        <div class="rowtitle">${esc(m.name)} ${active ? '<span class="pill ok">Activa</span>' : ''}</div>
+        <div class="rowsub">${m.portals.length} portales · ${m.existingLinks.length} enlaces · ${m.plan.length} pasos</div>
+      </div>
+      <button type="button" class="iconbtn" title="Activar misión">→</button>
+    `;
+    row.querySelector('button').addEventListener('click', () => {
+      currentId = m.id;
+      selectedOrigin = null;
+      linkMode = false;
+      closePortalTouchBar();
+      saveState();
+      renderAll();
+      switchView('map');
+      setTimeout(() => { if (map) { map.invalidateSize({pan: false}); fitMapBounds(); } }, 220);
+    });
+    host.append(row);
+  });
+}
+
+async function exportBackupToDevice() {
+  const m = getMission();
+  const payload = {
+    app: 'Ingress Field Desk Lite',
+    type: 'ingress-field-lite-backup',
+    schemaVersion: 1,
+    exportedAt: new Date().toISOString(),
+    activeMissionId: currentId,
+    missions
+  };
+  const jsonStr = JSON.stringify(payload, null, 2);
+  const stamp = new Date().toISOString().slice(0, 10);
+  const safeName = (m.name.replace(/[^a-z0-9áéíóúñ_-]+/gi, '_') || 'Mision');
+  const filename = `FieldDesk_Lite_${safeName}_${stamp}.json`;
+
+  try {
+    const file = new File([jsonStr], filename, {type: 'application/json'});
+    if (navigator.canShare && navigator.canShare({files: [file]})) {
+      await navigator.share({title: filename, files: [file]});
+      setToast('missionDiagStatus', 'Copia compartida/guardada correctamente.');
+      return;
+    }
+  } catch (err) {
+    if (err?.name === 'AbortError') return;
+  }
+
+  const blob = new Blob([jsonStr], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  setToast('missionDiagStatus', `Descargado ${filename}.`);
+}
+
+function switchView(name) {
+  if (name !== 'map' && linkMode) {
+    linkMode = false;
+    selectedOrigin = null;
+  }
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+  document.querySelectorAll('.navbtn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+  if (name === 'map' && map) setTimeout(() => { map.invalidateSize({pan: false}); renderMap(); }, 180);
+  if (name === 'portals') renderPortals();
+  if (name === 'missions') renderMissions();
+}
+
+function renderAll() {
+  const m = getMission();
+  if (!m) return;
+  const sel = $('missionQuick');
+  sel.replaceChildren();
+  missions.forEach(x => {
+    const opt = document.createElement('option');
+    opt.value = x.id;
+    opt.textContent = x.name;
+    sel.append(opt);
+  });
+  sel.value = m.id;
+  renderMap();
+  renderManualExec();
+  renderPortals();
+  renderMissions();
+}
+
+// ============================================================================
+// 9. EVENTOS Y ARRANQUE
+// ============================================================================
+document.querySelectorAll('.navbtn').forEach(btn =>
+  btn.addEventListener('click', () => switchView(btn.dataset.view))
+);
+
+$('missionQuick').addEventListener('change', e => {
+  currentId = e.target.value;
+  selectedOrigin = null;
+  linkMode = false;
+  closePortalTouchBar();
+  saveState();
+  renderAll();
+  setTimeout(() => { if (map) { map.invalidateSize({pan: false}); fitMapBounds(); } }, 200);
+});
+
+document.querySelectorAll('[data-scope]').forEach(btn =>
+  btn.addEventListener('click', () => {
+    mapScope = btn.dataset.scope;
+    document.querySelectorAll('[data-scope]').forEach(x => x.classList.toggle('active', x === btn));
+    renderMap();
+    fitMapBounds();
+  })
+);
+
+$('enterCompactBtn').addEventListener('click', () => setCompactMode(true));
+$('exitCompactBtn').addEventListener('click', () => setCompactMode(false));
+$('hudDoneBtn').addEventListener('click', () => {
+  const next = getNextPendingStep();
+  if (next) setStepStatus(next.step, 'done');
+});
+
+$('fitMapBtn').addEventListener('click', () => fitMapBounds());
+$('linkModeBtn').addEventListener('click', toggleLinkMode);
+$('undoLinkBtn').addEventListener('click', undoLinkAction);
+
+// Portal Touch Bar
+$('ptbCloseBtn').addEventListener('click', closePortalTouchBar);
+$('ptbKeyMinus').addEventListener('click', () => {
+  if (touchTarget) updatePortalKeys(touchTarget.missionId, touchTarget.portalId, -1);
+});
+$('ptbKeyPlus').addEventListener('click', () => {
+  if (touchTarget) updatePortalKeys(touchTarget.missionId, touchTarget.portalId, 1);
+});
+$('ptbLinkBtn').addEventListener('click', () => {
+  if (!touchTarget || touchTarget.missionId !== currentId) return;
+  const pid = touchTarget.portalId;
+  if (!linkMode) {
+    linkMode = true;
+    selectedOrigin = pid;
+    renderMap();
+    setToast('mapStatus', `Origen #${pid} fijado. Toca destino en el mapa.`, 'warn');
+  } else if (selectedOrigin && selectedOrigin !== pid) {
+    const from = selectedOrigin;
+    selectedOrigin = null;
+    linkMode = false;
+    addExistingLink(from, pid);
+  }
+});
+$('ptbActivateBtn').addEventListener('click', () => {
+  if (!touchTarget) return;
+  const {missionId, portalId} = touchTarget;
+  currentId = missionId;
+  selectedOrigin = null;
+  linkMode = false;
+  saveState();
+  renderAll();
+  openPortalTouchBar(missionId, portalId);
+});
+
+// Manual Exec Below Map
+$('openOptimizeBtn').addEventListener('click', openPlanModal);
+$('undoStepBtn').addEventListener('click', undoLastStep);
+
+document.querySelectorAll('[data-exectab]').forEach(btn =>
+  btn.addEventListener('click', () => {
+    execSubTab = btn.dataset.exectab;
+    document.querySelectorAll('[data-exectab]').forEach(x => x.classList.toggle('active', x === btn));
+    $('execPaneSeq').classList.toggle('hide', execSubTab !== 'seq');
+    $('execPaneKeys').classList.toggle('hide', execSubTab !== 'keys');
+  })
+);
+
+$('manAddStepBtn').addEventListener('click', () => {
+  const m = getMission();
+  const from = Number($('manFromSel').value);
+  const to = Number($('manToSel').value);
+  if (!from || !to || from === to) {
+    setToast('mapStatus', 'Elige dos portales distintos para el paso.', 'warn');
+    return;
+  }
+  m.plan.push({
+    step: m.plan.length + 1,
+    from,
+    to,
+    keyRequired: true,
+    keyQuantity: 1,
+    fieldsClosed: 0
+  });
+  saveState();
+  renderAll();
+  setToast('mapStatus', `Paso manual añadido: ${from} → ${to}.`);
+});
+
+// Plan Modal
+$('planModalCancelBtn').addEventListener('click', () => {
+  closePlanModal();
+  switchView('map');
+  setTimeout(() => { if (map) { map.invalidateSize({pan: false}); fitMapBounds(); } }, 220);
+});
+
+$('planModalRunBtn').addEventListener('click', async () => {
+  const strategy = $('optStrategySel').value;
+  const sbul = $('optSbulCheck').checked;
+  closePlanModal();
+  const ok = await computeOptimalPlan(getMission(), {strategy, sbul});
+  if (ok) {
+    switchView('map');
+    setTimeout(() => {
+      if (map) {
+        map.invalidateSize({pan: false});
+        fitMapBounds();
+        const first = getNextPendingStep();
+        if (first) {
+          const a = getPortal(first.from), b = getPortal(first.to);
+          if (a && b) map.fitBounds([[a.lat, a.lon], [b.lat, b.lon]], {padding: [55, 55], maxZoom: 18});
+        }
+      }
+    }, 220);
+    setToast('mapStatus', `Plan calculado (${getMission().plan.length} pasos). Paso 1 listo.`);
+  }
+});
+
+// Portals Tab
+document.querySelectorAll('[data-coordmode]').forEach(btn =>
+  btn.addEventListener('click', () => {
+    coordMode = btn.dataset.coordmode;
+    document.querySelectorAll('[data-coordmode]').forEach(x => x.classList.toggle('active', x === btn));
+  })
+);
+$('importDirectBtn').addEventListener('click', handleDirectImport);
+$('importAiBtn').addEventListener('click', handleAiImport);
+$('portalSearch').addEventListener('input', renderPortals);
+
+// Missions Tab
+$('newMissionBtn').addEventListener('click', async () => {
+  const res = await openDialog({
+    title: 'Nueva misión',
+    inputs: [{key: 'name', label: 'Nombre de la operación', value: 'Nueva misión'}],
+    buttons: [
+      {label: 'Cancelar', value: null},
+      {label: 'Crear', cls: 'emerald', collect: true}
+    ]
+  });
+  if (!res || !res.name.trim()) return;
+  const m = createMission(res.name.trim(), [], []);
+  missions.push(m);
+  currentId = m.id;
+  closePortalTouchBar();
+  saveState();
+  renderAll();
+  switchView('portals');
+});
+
+$('dupMissionBtn').addEventListener('click', () => {
+  const m = getMission();
+  const copy = sanitizeMission({...m, id: uuid(), name: `${m.name} (copia)`});
+  copy.id = uuid();
+  missions.push(copy);
+  currentId = copy.id;
+  saveState();
+  renderAll();
+  setToast('missionDiagStatus', 'Misión duplicada.');
+});
+
+$('renMissionBtn').addEventListener('click', async () => {
+  const m = getMission();
+  const res = await openDialog({
+    title: 'Renombrar misión',
+    inputs: [{key: 'name', label: 'Nuevo nombre', value: m.name}],
+    buttons: [
+      {label: 'Cancelar', value: null},
+      {label: 'Guardar', cls: 'emerald', collect: true}
+    ]
+  });
+  if (!res || !res.name.trim()) return;
+  m.name = res.name.trim();
+  saveState();
+  renderAll();
+});
+
+$('delMissionBtn').addEventListener('click', async () => {
+  if (missions.length < 2) {
+    await showAlert('Aviso', 'Debe conservarse al menos una misión.');
+    return;
+  }
+  const m = getMission();
+  const ok = await showConfirm('Eliminar misión', `¿Eliminar definitivamente «${m.name}»?`, true);
+  if (!ok) return;
+  missions = missions.filter(x => x.id !== m.id);
+  currentId = missions[0].id;
+  closePortalTouchBar();
+  saveState();
+  renderAll();
+});
+
+$('backupDeviceBtn').addEventListener('click', exportBackupToDevice);
+
+$('importJsonFile').addEventListener('change', async e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    const obj = JSON.parse(await file.text());
+    if (obj.type === 'ingress-field-lite-backup' && Array.isArray(obj.missions)) {
+      const imported = obj.missions.map(x => sanitizeMission({...x, id: uuid()}));
+      missions.push(...imported);
+      currentId = imported[0].id;
+    } else {
+      const src = obj.mission ? {...obj.mission, ...obj} : obj;
+      const m = sanitizeMission({...src, id: uuid()});
+      m.name = src.mission?.name || src.name || 'Misión importada';
+      missions.push(m);
+      currentId = m.id;
+    }
+    saveState();
+    renderAll();
+    switchView('map');
+    setTimeout(() => { if (map) { map.invalidateSize({pan: false}); fitMapBounds(); } }, 220);
+  } catch (err) {
+    await showAlert('JSON inválido', err.message);
+  }
+  e.target.value = '';
+});
+
+$('testWorkerBtn').addEventListener('click', async () => {
+  const btn = $('testWorkerBtn');
+  btn.disabled = true;
+  setToast('missionDiagStatus', 'Comprobando Worker IA…', 'warn');
+  try {
+    const res = await fetch(WORKER_URL, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({text: 'Portal test;39.470486;-0.419885;1'})
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data?.error || `HTTP ${res.status}`);
+    setToast('missionDiagStatus', `✓ Worker IA operativo (${(data.portals || []).length} portal detectado).`);
+  } catch (err) {
+    setToast('missionDiagStatus', `✕ Error Worker: ${err.message}`, 'err');
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+// Boot
+(async function init() {
+  await requestPersistentStorage();
+  await loadState();
+  renderAll();
+  initMap();
+  window.addEventListener('resize', () => { if (map) setTimeout(() => map.invalidateSize(), 120); });
+})();
+</script>
+</body>
+</html>
