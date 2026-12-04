@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b121a">
+<title>Ingress Field Desk · Mobile v2.3</title>
+<link rel="preconnect" href="https://unpkg.com">
+<link rel="preconnect" href="https://{s}.tile.openstreetmap.org">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#09121a;--panel:#12202c;--panel2:#192b39;--panel3:#213747;--line:rgba(193,218,231,.14);--text:#eef6fa;--muted:#91a7b5;--mint:#8be0c1;--mint2:#4fc5a1;--red:#ff667d;--blue:#77b7ff;--gold:#ffcf74;--green:#76d6a5;--purple:#b78aff;--shadow:0 12px 34px rgba(0,0,0,.24);--safe-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}body{background:radial-gradient(750px 350px at 10% -15%,rgba(79,197,161,.12),transparent 65%),var(--bg)}button,input,select,textarea{font:inherit}button{cursor:pointer;touch-action:manipulation}.app{max-width:1180px;margin:0 auto;padding:14px 14px calc(88px + var(--safe-bottom))}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.brand{display:flex;align-items:center;gap:10px;min-width:0}.logo{width:39px;height:39px;flex:none;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#b2f3d9,#57cba5);color:#082017;font-weight:950;font-size:21px}.eyebrow{font-size:9px;letter-spacing:.17em;text-transform:uppercase;color:var(--mint);font-weight:850}.brand h1{font-size:19px;line-height:1.1;margin:3px 0 0;letter-spacing:-.03em}.mission-select{max-width:44%;min-width:110px;padding:10px 28px 10px 10px;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--text);font-size:12px;font-weight:750}.subhead{color:var(--muted);font-size:11px;line-height:1.45;margin:0 0 13px}.view{display:none}.view.active{display:block}.card{background:linear-gradient(180deg,rgba(24,42,56,.98),rgba(17,31,43,.98));border:1px solid var(--line);border-radius:17px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow);min-width:0}.card-head{display:flex;justify-content:space-between;align-items:center;gap:9px;margin-bottom:11px}.card-title{font-size:13px;font-weight:850}.kicker{font-size:9px;color:var(--muted);font-weight:850;letter-spacing:.13em;text-transform:uppercase}.muted{color:var(--muted)}.small{font-size:11px;line-height:1.5}.btn{min-height:43px;padding:10px 13px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);color:var(--text);font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:7px}.btn:active{transform:scale(.985)}.btn:disabled{opacity:.42;filter:saturate(.4);pointer-events:none}.btn.primary{background:var(--mint);color:#082017;border-color:transparent}.btn.danger{color:#ffabb6;border-color:rgba(255,102,125,.25);background:rgba(255,102,125,.08)}.btn.soft{background:transparent}.btn.blue{background:rgba(119,183,255,.12);border-color:rgba(119,183,255,.25);color:#b6d7ff}.btn.green{background:rgba(118,214,165,.13);border-color:rgba(118,214,165,.25);color:#a7f0c4}.btn.gold{background:rgba(255,207,116,.11);border-color:rgba(255,207,116,.25);color:#ffe0a2}.btn.purple{background:rgba(183,138,255,.13);border-color:rgba(183,138,255,.28);color:#d7beff}.btn.full{width:100%}.btn-row{display:flex;gap:8px;flex-wrap:wrap}.btn-row>*{flex:1}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.stat{padding:10px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025)}.stat strong{font-size:21px;letter-spacing:-.04em;display:block}.stat span{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;font-weight:800}.status{border:1px solid rgba(255,207,116,.2);background:rgba(255,207,116,.06);color:#ffdfa0;border-radius:10px;padding:10px 11px;font-size:11px;line-height:1.45;margin:0 0 10px}.status.ok{color:var(--mint);border-color:rgba(139,224,193,.2);background:rgba(139,224,193,.06)}.status.error{color:#ffb1bc;border-color:rgba(255,102,125,.24);background:rgba(255,102,125,.07)}#map{height:clamp(390px,58vh,680px);border-radius:12px;background:#dce5e9;z-index:1;overflow:hidden}.map-card{padding:10px}.maptools{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.maptools .btn{flex:1;min-width:100px}.legend{display:flex;gap:12px;flex-wrap:wrap;margin:9px 2px 0;color:var(--muted);font-size:10px}.legend i{display:inline-block;width:17px;height:3px;vertical-align:middle;border-radius:9px;margin-right:5px}.fieldline{background:var(--red)}.planline{background:var(--blue)}.doneLine{background:var(--green)}.selectedLine{background:var(--gold)}.histLine{background:#52c7ea}.fieldtip{font-size:10px;color:var(--muted);margin:8px 2px 0;line-height:1.45}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.field{min-width:0}.field.span2{grid-column:1/-1}.field label{display:block;font-size:10px;color:var(--muted);font-weight:800;margin:0 0 5px}.field input,.field select,.field textarea,.text-area{width:100%;min-width:0;padding:11px;border:1px solid var(--line);border-radius:10px;background:#0c1822;color:var(--text);font-size:13px;outline:none}.field textarea,.text-area{min-height:115px;resize:vertical;line-height:1.5}.field input:focus,.field textarea:focus,.field select:focus,.text-area:focus{border-color:var(--mint)}.hint{color:var(--muted);font-size:10px;line-height:1.5;margin:7px 1px 0}.segmented{display:flex;gap:6px;padding:4px;background:#0b1720;border:1px solid var(--line);border-radius:11px}.segmented button{flex:1;border:0;border-radius:8px;background:transparent;color:var(--muted);padding:9px 6px;font-size:11px;font-weight:800}.segmented button.active{background:var(--panel3);color:var(--mint)}.list{display:flex;flex-direction:column;gap:7px}.rowitem{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02);min-width:0}.rowmain{min-width:0;flex:1}.rowtitle{font-size:12px;font-weight:800;overflow-wrap:anywhere}.rowsub{font-size:10px;color:var(--muted);margin-top:3px;line-height:1.4}.num{height:27px;width:27px;flex:none;border:1px solid rgba(139,224,193,.3);border-radius:9px;display:grid;place-items:center;color:var(--mint);background:rgba(139,224,193,.08);font-size:10px;font-weight:900}.num.hist{border-color:rgba(82,199,234,.35);color:#7ce0ff;background:rgba(82,199,234,.1)}.iconbtn{width:37px;height:37px;flex:none;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);font-weight:900}.iconbtn.add{color:var(--mint);border-color:rgba(139,224,193,.3);background:rgba(139,224,193,.08)}.iconbtn.remove{color:#ff9eac;border-color:rgba(255,102,125,.2)}.link-bullet{height:9px;width:9px;border-radius:50%;background:var(--red);flex:none}.empty{padding:17px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:11px}.step-card{border:1px solid rgba(255,207,116,.27);background:linear-gradient(130deg,rgba(255,207,116,.09),rgba(255,255,255,.02));border-radius:15px;padding:14px;margin-bottom:10px}.step-number{font-size:10px;color:var(--gold);font-weight:900;letter-spacing:.12em;text-transform:uppercase}.step-route{font-size:23px;font-weight:900;letter-spacing:-.04em;margin:7px 0}.step-meta{font-size:11px;color:var(--muted);line-height:1.5}.step-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.progress{height:7px;border-radius:99px;background:#0a151e;overflow:hidden;margin:10px 0}.progress>i{height:100%;width:0;display:block;border-radius:99px;background:linear-gradient(90deg,var(--mint2),var(--mint));transition:width .2s}.pill{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:4px 8px;font-size:9px;font-weight:850;color:var(--muted)}.pill.done{color:var(--green);border-color:rgba(118,214,165,.25)}.pill.active{color:var(--gold);border-color:rgba(255,207,116,.3)}.pill.hist{color:#7ce0ff;border-color:rgba(82,199,234,.3)}.search{width:100%;padding:10px 11px;margin-bottom:8px;border:1px solid var(--line);border-radius:10px;background:#0b1720;color:var(--text);font-size:12px}.bottomnav{position:fixed;z-index:1000;bottom:0;left:0;right:0;padding:7px 8px calc(7px + var(--safe-bottom));background:rgba(7,15,22,.95);backdrop-filter:blur(16px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);gap:3px}.navbtn{border:0;border-radius:11px;background:transparent;color:#8095a2;min-height:52px;font-size:9px;font-weight:850;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.navbtn .navicon{font-size:18px;line-height:1}.navbtn.active{background:rgba(139,224,193,.1);color:var(--mint)}.hide{display:none!important}.leaflet-container{font-family:inherit}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#152534;color:#edf5f8}.leaflet-popup-content{font-size:12px;line-height:1.55}.leaflet-popup-content strong{color:var(--mint)}.leaflet-popup-content .link-popup-copy{margin:5px 0 9px;color:#b9c9d2}.leaflet-popup-content .link-popup-remove{width:100%;border:1px solid rgba(255,102,125,.35);border-radius:9px;background:rgba(255,102,125,.12);color:#ffb1bc;padding:9px 10px;font-weight:850;font-size:12px;min-height:40px}.leaflet-popup-content .link-popup-add{width:100%;border:1px solid rgba(139,224,193,.35);border-radius:9px;background:rgba(139,224,193,.15);color:#8be0c1;padding:9px 10px;font-weight:850;font-size:12px;min-height:40px;margin-top:6px}.portal-marker{background:transparent;border:0}.portal-marker div{width:29px;height:29px;display:grid;place-items:center;border-radius:10px;background:#132635;border:2px solid #8be0c1;color:#eafff5;font-weight:900;font-size:10px;box-shadow:0 3px 12px rgba(0,0,0,.35)}.portal-marker.selected div{background:#8be0c1;color:#092017;transform:scale(1.15)}.portal-marker.other-mission div{width:24px;height:24px;border-radius:50%;background:rgba(18,37,52,.9);border:2px dashed #52c7ea;color:#9be7ff;font-size:9px;font-weight:800}.portal-marker.history-only div{width:22px;height:22px;border-radius:50%;background:rgba(25,35,48,.88);border:2px dotted #b78aff;color:#dfc8ff;font-size:9px;font-weight:800}.filelabel{display:flex;align-items:center;justify-content:center;gap:7px;min-height:43px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);font-size:12px;font-weight:800;padding:10px;cursor:pointer}.filelabel input{display:none}.notice{font-size:10px;color:var(--muted);line-height:1.55;padding:9px 10px;border:1px solid var(--line);border-radius:10px;margin-top:9px}.mission-card{display:flex;align-items:center;justify-content:space-between;gap:9px}.mission-card strong{font-size:12px}.mission-card small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.checkline{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;margin:9px 0}.checkline input{accent-color:var(--mint);width:17px;height:17px}.map-layer-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;flex-wrap:wrap}.map-layer-bar select{padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:#0c1822;color:var(--text);font-size:11px;font-weight:750;flex:1;min-width:175px}.spinner{display:inline-block;width:13px;height:13px;border:2px solid rgba(8,32,23,.25);border-top-color:#082017;border-radius:50%;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+@media(min-width:850px){.app{padding:22px 22px 35px}.bottomnav{position:sticky;bottom:auto;margin:15px 0 10px;border:1px solid var(--line);border-radius:14px;padding:5px;max-width:620px}.navbtn{min-height:45px;flex-direction:row;font-size:11px}.navbtn .navicon{font-size:15px}.view.active#view-map{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,.65fr);gap:12px;align-items:start}.view.active#view-map .map-card{grid-row:span 2}.view.active#view-map .map-info{display:block}}
+@media(max-width:420px){.app{padding-left:10px;padding-right:10px}.mission-select{max-width:42%;font-size:11px}.brand h1{font-size:17px}.stats{gap:6px}.stat{padding:8px}.stat strong{font-size:19px}.btn{padding:10px 9px;font-size:11px}.formgrid{grid-template-columns:1fr 1fr}.step-route{font-size:21px}}
+
+.step-status-controls{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}.mini{border:1px solid var(--line);border-radius:8px;background:#0c1822;color:var(--muted);padding:6px 8px;font-size:9px;font-weight:800}.mini.selected{border-color:var(--mint);color:var(--mint);background:rgba(139,224,193,.1)}.plan-row{align-items:flex-start}.recovery{border:1px solid rgba(255,102,125,.38);background:rgba(255,102,125,.08);border-radius:13px;padding:12px;margin:0 0 12px}.recovery strong{display:block;color:#ffb1bc;font-size:12px;margin-bottom:5px}.recovery p{font-size:11px;line-height:1.5;color:var(--text);margin:0 0 9px}.recovery .btn-row{gap:7px}.recovery .btn{flex:1}.promptbox{min-height:180px}.section-note{font-size:10px;line-height:1.5;color:var(--muted);margin:8px 0 0}.preview{border:1px solid rgba(119,183,255,.25);background:rgba(119,183,255,.07);border-radius:12px;padding:12px;margin-top:10px}.preview strong{font-size:12px}.preview .btn-row{margin-top:9px}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <div class="brand"><div class="logo">⌖</div><div><div class="eyebrow">Ingress · Field operations · v2.3</div><h1>Field Desk <span class="muted" style="font-weight:500">Mobile</span></h1></div></div>
+  <select id="missionQuick" class="mission-select" aria-label="Misión activa"></select>
+</header>
+<p class="subhead" id="missionCaption">Planifica, registra y ejecuta enlaces. Los datos se guardan en este dispositivo.</p>
+<div id="storageBanner" class="recovery hide" role="alert"><strong>⚠ Atención: guardado local bloqueado</strong><p id="storageMessage">No se ha podido leer el guardado anterior.</p><div class="btn-row"><button class="btn" id="downloadRecovery">Descargar datos recuperables</button><button class="btn danger" id="startFreshStorage">Iniciar almacenamiento nuevo</button></div></div>
+
+<section class="view active" id="view-map">
+  <div class="card map-card">
+    <div class="card-head"><div><div class="card-title">Mapa operativo</div><div class="kicker" id="mapSubtitle">Coordenadas WGS84</div></div><span class="pill" id="mapPortalBadge">0 portales</span></div>
+    <div class="map-layer-bar">
+      <label for="mapContextLayer" class="kicker" style="margin:0">Vista:</label>
+      <select id="mapContextLayer" aria-label="Capa de contexto multimisión">
+        <option value="active">Solo misión activa</option>
+        <option value="all-missions">Todas las misiones (áreas y portales)</option>
+        <option value="global-history">Catálogo histórico global</option>
+      </select>
+    </div>
+    <div id="map" aria-label="Mapa interactivo de portales y enlaces"></div>
+    <div class="legend"><span><i class="fieldline"></i>Existentes</span><span><i style="background:#b78aff"></i>Fields</span><span><i class="planline"></i>Plan pendiente</span><span><i class="doneLine"></i>Ejecutado</span><span><i class="selectedLine"></i>Paso actual</span><span><i class="histLine"></i>Otras misiones / historial</span></div>
+    <div class="maptools"><button class="btn" id="fitMap">◎ Ver todos</button><button class="btn" id="mapAddLink">＋ Registrar enlace</button><button class="btn" id="undoLink" disabled>↶ Deshacer enlace</button><button class="btn" id="mapGoCurrent">↗ Paso actual</button></div>
+    <p class="fieldtip">Para crear un enlace, activa «Registrar enlace» y toca origen y destino. Con la vista multimisión puedes ver áreas anteriores y tocar cualquier portal pasado para añadirlo a la misión actual.</p>
+  </div>
+  <div class="map-info">
+    <div class="card"><div class="card-head"><div class="card-title">Resumen de misión</div><div class="kicker">Estado</div></div>
+      <div class="stats"><div class="stat"><strong id="statPortals">0</strong><span>Portales</span></div><div class="stat"><strong id="statLinks">0</strong><span>Existentes</span></div><div class="stat"><strong id="statFields">0</strong><span>Pasos plan</span></div></div>
+      <div id="mapStatus" class="status ok" role="status" aria-live="polite">Mapa listo.</div>
+      <div class="btn-row"><button class="btn primary" id="goExecution">▶ Ejecutar plan</button><button class="btn" id="copySummary">▣ Copiar datos</button></div>
+    </div>
+    <div class="card"><div class="card-head"><div class="card-title">Leyenda del plan</div></div><p class="small muted">Los enlaces existentes bloquean cruces. Los enlaces del plan se muestran diferenciados y no se consideran ejecutados hasta que marques cada paso como realizado. Revisa siempre el estado real del mapa antes de enlazar.</p></div>
+  </div>
+</section>
+
+<section class="view" id="view-portals">
+  <div class="card"><div class="card-head"><div class="card-title">Importar portales con IA o texto</div><div class="kicker">Gemini Worker · WGS84</div></div>
+    <p class="small muted">Pega coordenadas sueltas, enlaces de Intel Map o listas copiadas desde WhatsApp/notas. La IA extraerá nombres, coordenadas, llaves y notas automáticamente.</p>
+    <textarea id="bulkCoords" class="text-area" style="min-height:175px" spellcheck="false" autocapitalize="off" placeholder="Pega aquí texto, coordenadas o enlaces de Intel…
+
+Ejemplos admitidos:
+• Fuente de la plaza: 39.470100, -0.418900 (2 llaves)
+• https://intel.ingress.com/intel?ll=39.471508,-0.420637&z=17
+• 39.471388, -0.419772
+• Iglesia Pentecostal;39.469966;-0.417633"></textarea>
+    <div class="segmented" style="margin-top:9px"><button type="button" class="active" data-coordmode="add">Añadir a la misión</button><button type="button" data-coordmode="replace">Reemplazar portales</button></div>
+    <div class="btn-row" style="margin-top:10px">
+      <button class="btn primary" id="importCoordsAI">✨ Procesar con IA</button>
+      <button class="btn" id="importCoords">⚡ Parser local rápido</button>
+    </div>
+    <p class="hint">«Procesar con IA» usa tu Cloudflare Worker con Gemini para entender texto libre y enlaces de Intel. «Parser local rápido» funciona sin Internet para líneas con formato estándar.</p>
+    <div id="coordImportInfo" class="notice" aria-live="polite">Todavía no se han importado coordenadas en esta sesión.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="card-title">Portales e historial</div><span class="pill" id="portalTotal">0</span></div>
+    <div class="segmented" style="margin-bottom:9px">
+      <button type="button" class="active" data-portaltab="mission">Misión actual</button>
+      <button type="button" data-portaltab="history">Historial global (<span id="historyTabCount">0</span>)</button>
+    </div>
+
+    <div id="panelMissionPortals">
+      <input id="portalSearch" class="search" type="search" placeholder="Buscar en esta misión por nombre, nota o ID…">
+      <div id="portalList" class="list"></div>
+    </div>
+
+    <div id="panelHistoryPortals" class="hide">
+      <p class="small muted" style="margin-top:0">Todos los portales que has cargado en cualquier misión quedan guardados aquí. Pulsa <strong>＋</strong> para reutilizarlos en la misión activa.</p>
+      <input id="historySearch" class="search" type="search" placeholder="Buscar en todo el historial por nombre, nota o misión…">
+      <div id="historyList" class="list"></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="view-links">
+  <div class="card"><div class="card-head"><div class="card-title">Registrar enlace existente</div><div class="kicker">Restricción real</div></div><p class="small muted">Selecciona dos portales para indicar que el enlace ya está construido en el juego. El sentido no afecta al bloqueo geométrico.</p>
+    <div class="formgrid"><div class="field"><label for="linkFrom">Portal A</label><select id="linkFrom"></select></div><div class="field"><label for="linkTo">Portal B</label><select id="linkTo"></select></div></div><button class="btn primary full" id="addExistingLink" style="margin-top:10px">＋ Añadir enlace existente</button>
+  </div>
+  <div class="card"><div class="card-head"><div class="card-title">Enlaces existentes</div><span class="pill" id="existingCount">0</span></div><div id="existingList" class="list"></div></div>
+  <div class="card"><div class="card-head"><div class="card-title">Cargar varios enlaces existentes</div><div class="kicker">Pegado múltiple</div></div><textarea id="bulkLinks" class="text-area" placeholder="Un enlace por línea, usando los ID de los portales:
+1;2
+2;5
+8;13"></textarea><p class="hint">Solo se importará el conjunto completo si todas las líneas son válidas. Los enlaces duplicados o con IDs inexistentes se rechazan.</p><button class="btn primary full" id="importBulkLinks" style="margin-top:9px">Importar enlaces existentes</button></div>
+</section>
+
+<section class="view" id="view-execution">
+  <div class="card"><div class="card-head"><div class="card-title">Ejecución de la misión</div><div class="kicker">Modo campo</div></div>
+    <div class="stats"><div class="stat"><strong id="execDone">0</strong><span>Hechos</span></div><div class="stat"><strong id="execPending">0</strong><span>Pendientes</span></div><div class="stat"><strong id="execTotal">0</strong><span>Total</span></div></div>
+    <div class="progress"><i id="execProgress"></i></div><div class="small muted" id="execProgressText">0 % completado</div>
+  </div>
+  <div id="currentStep"></div>
+  <div class="card"><div class="card-head"><div class="card-title">Secuencia completa</div><div class="kicker">Orden de construcción</div></div><div id="planList" class="list"></div>
+    <div class="btn-row" style="margin-top:11px"><button class="btn" id="undoStep">↶ Deshacer último</button><button class="btn blue" id="copyExecution">▣ Copiar secuencia</button></div>
+  </div>
+  <div class="card"><div class="card-head"><div class="card-title">Llaves por portal de destino</div><div class="kicker">Inventario estimado</div></div><div id="keyPlanView" class="list"></div><p class="hint">El cálculo suma las llaves que declara cada paso del plan y las compara con las existencias introducidas por ti. No verifica tu inventario en Ingress.</p></div>
+  <div class="card"><div class="card-head"><div class="card-title">Fields previstos</div><div class="kicker">Resultado estratégico</div></div><div id="fieldsView" class="list"></div><div class="notice" id="strategyNotesView">Aquí aparecerán las notas y supuestos de ChatGPT.</div></div>
+  <div class="card"><div class="card-head"><div class="card-title">Cargar plan calculado</div><div class="kicker">Desde ChatGPT / IA</div></div>
+    <p class="small muted">Pega aquí el JSON que te devuelva la IA. Primero se validará y se mostrará una vista previa. La misión no se modificará hasta que confirmes.</p>
+    <textarea id="planJson" class="text-area" placeholder='{"type":"ingress-field-plan","schemaVersion":1,"plan":[{"step":1,"from":3,"to":7,"phase":"Fase 1","keyRequired":true,"fieldsClosed":2,"reason":"Cerrar dos Fields"}]}'></textarea>
+    <label class="checkline"><input id="planImportPortals" type="checkbox"> Actualizar también los portales si el JSON los incluye</label>
+    <button class="btn primary full" id="importPlan">Validar plan y mostrar vista previa</button><div id="planPreview" class="preview hide"><strong>Vista previa del plan</strong><div id="planPreviewInfo" class="small" style="margin-top:6px"></div><div class="btn-row"><button class="btn primary" id="confirmPlanImport">Confirmar e importar</button><button class="btn" id="cancelPlanImport">Cancelar</button></div></div>
+  </div>
+</section>
+
+<section class="view" id="view-missions">
+  <div class="card"><div class="card-head"><div class="card-title">Misiones guardadas</div><div class="kicker">Biblioteca local</div></div><p class="small muted">Cada misión conserva sus portales, enlaces existentes, plan y progreso de ejecución. Además, todos los portales quedan indexados en tu historial global.</p><div id="missionList" class="list"></div>
+    <div class="btn-row" style="margin-top:11px"><button class="btn primary" id="newMission">＋ Nueva misión</button><button class="btn" id="duplicateMission">Duplicar actual</button></div>
+  </div>
+  <div class="card"><div class="card-head"><div class="card-title">Conexión Worker IA (Gemini)</div><div class="kicker">Cloudflare Edge</div></div>
+    <div class="field"><label for="workerEndpoint">URL del Cloudflare Worker</label><input id="workerEndpoint" type="url" placeholder="https://ingress-field-desk-api.dev-pcmaplicaciones.workers.dev/"></div>
+    <div class="btn-row" style="margin-top:9px"><button class="btn" id="saveWorkerUrl">Guardar URL</button><button class="btn blue" id="testWorkerBtn">⚡ Probar conexión</button></div>
+    <div id="workerTestStatus" class="notice">Endpoint configurado: listo para procesar coordenadas con Gemini.</div>
+  </div>
+  <div class="card"><div class="card-head"><div class="card-title">Guardar y recuperar</div><div class="kicker">Copia de seguridad</div></div>
+    <div class="btn-row"><button class="btn primary" id="exportMission">↓ Exportar misión + historial</button><label class="filelabel">↑ Importar JSON<input id="missionFile" type="file" accept=".json,application/json"></label></div>
+    <p class="hint">El archivo JSON incluye la misión actual y todo tu catálogo histórico global de portales para que nunca pierdas tus coordenadas.</p>
+    <div class="notice"><strong>Almacenamiento:</strong> guardado automático en este navegador. La copia JSON es el respaldo recomendado. El mapa de calles necesita conexión a Internet; los datos de la misión no.</div>
+  </div>
+  <div class="card"><div class="card-head"><div class="card-title">Preparar análisis con ChatGPT</div><div class="kicker">Exportación de terreno</div></div><p class="small muted">Genera un archivo separado con portales, coordenadas, llaves declaradas y enlaces ya construidos. Adjunta ese JSON en ChatGPT; copia también las instrucciones para solicitar el plan optimizado.</p><div class="field"><label for="analysisObjective">Objetivo principal del cálculo</label><select id="analysisObjective"><option value="max-fields" selected>Maximizar Fields válidos</option><option value="balanced">Equilibrar Fields y facilidad de ejecución</option><option value="min-travel">Reducir desplazamientos entre portales</option></select></div><div class="field" style="margin-top:9px"><label for="analysisExtra">Indicaciones adicionales (opcional)</label><textarea id="analysisExtra" class="text-area" style="min-height:75px" placeholder="Ej. Priorizar una zona, evitar una secuencia concreta…"></textarea></div><button class="btn primary full" id="exportAnalysis" style="margin-top:9px">↓ Exportar datos para ChatGPT</button><textarea id="analysisPrompt" class="text-area promptbox" readonly placeholder="Al exportar aparecerán aquí las instrucciones para ChatGPT."></textarea><button class="btn blue full" id="copyAnalysisPrompt" style="margin-top:8px">▣ Copiar instrucciones de análisis</button><p class="hint">El análisis geométrico y estratégico lo realiza ChatGPT en la conversación. Esta aplicación exporta los datos y después recibe el plan.</p></div>
+  <div class="card"><div class="card-head"><div class="card-title">Opciones de misión</div></div>
+    <div class="field"><label for="renameMission">Nombre de la misión actual</label><input id="renameMission" placeholder="Nombre de la misión"></div>
+    <div class="btn-row" style="margin-top:9px"><button class="btn" id="saveMissionName">Guardar nombre</button><button class="btn danger" id="deleteMission">Eliminar misión</button></div>
+  </div>
+</section>
+
+<nav class="bottomnav" aria-label="Navegación principal">
+  <button class="navbtn active" data-view="map"><span class="navicon">⌖</span>Mapa</button>
+  <button class="navbtn" data-view="portals"><span class="navicon">◎</span>Portales</button>
+  <button class="navbtn" data-view="links"><span class="navicon">↗</span>Enlaces</button>
+  <button class="navbtn" data-view="execution"><span class="navicon">▶</span>Ejecutar</button>
+  <button class="navbtn" data-view="missions"><span class="navicon">▤</span>Misiones</button>
+</nav>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+'use strict';
+const DEFAULT_WORKER_URL='https://ingress-field-desk-api.dev-pcmaplicaciones.workers.dev/';
+const DEFAULT_PORTALS=[
+{id:1,name:'Formas',lat:39.470486,lon:-0.419885},{id:2,name:'Parque Infantil Selvático',lat:39.471508,lon:-0.420637},{id:3,name:'Agencia de Lectura Santa Cecilia',lat:39.471388,lon:-0.419772},{id:4,name:'Central de Correos Mislata',lat:39.471505,lon:-0.419095},{id:5,name:'Espacio Municipal de los Mayores',lat:39.471931,lon:-0.418877},{id:6,name:'Placa homenaje al músico',lat:39.473399,lon:-0.418235},{id:7,name:'Falla Cardenal Benlloch',lat:39.472096,lon:-0.417084},{id:8,name:'Parada Mislata',lat:39.473281,lon:-0.416040},{id:9,name:'Mamá y bebé',lat:39.472785,lon:-0.416222},{id:10,name:'Grafiti Falla El Sur',lat:39.470713,lon:-0.419382},{id:11,name:'Panecillo Feliz',lat:39.470903,lon:-0.418919},{id:12,name:'Pío Pío Pajarón',lat:39.470011,lon:-0.419004},{id:13,name:'Circuito de ejercicios',lat:39.469667,lon:-0.418958},{id:14,name:'Parque Lepanto',lat:39.469735,lon:-0.418646},{id:15,name:'Parque Canino Lepanto',lat:39.469491,lon:-0.418251},{id:16,name:'Iglesia Cristiana',lat:39.469674,lon:-0.417988},{id:17,name:'Iglesia Pentecostal',lat:39.469966,lon:-0.417633},{id:18,name:'Pasarela Azul',lat:39.469632,lon:-0.417768},{id:19,name:'Club Ciclista Mislata',lat:39.470614,lon:-0.417929},{id:20,name:'Asociación Islámica',lat:39.470905,lon:-0.417903},{id:21,name:'El Circo',lat:39.470827,lon:-0.417326}
+];
+const DEFAULT_LINKS=[[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[19,20]];
+const STORE='ingress-field-desk-mobile-v2',OLD_STORE='ingress-field-desk-mislata-v3',RECOVERY_STORE=STORE+'-recovery-v1';
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uuid=()=>('m'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));
+const norm=(a,b)=>({from:Math.min(Number(a),Number(b)),to:Math.max(Number(a),Number(b))});
+const coordKey=(lat,lon)=>Number(lat).toFixed(5)+','+Number(lon).toFixed(5);
+const isGenericName=name=>/^Portal\s+\d+$/i.test(String(name||'').trim());
+
+let missions=[],currentId=null,globalCatalog=[],workerUrl=DEFAULT_WORKER_URL;
+let map=null,markers=new Map(),layers=null,selectedPortal=null,linkModeActive=false;
+let coordMode='add',portalTab='mission',mapContextMode='active',activeView='map';
+let storageBlocked=false,storageError='',recoveryRaw='',pendingPlan=null,aiBusy=false;
+
+function makeMission(name='Mislata · Operación inicial',portals=DEFAULT_PORTALS,existingLinks=DEFAULT_LINKS){
+ return{id:uuid(),name,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),portals:portals.map(p=>({...p,keysAvailable:Number(p.keysAvailable)||0,notes:String(p.notes||'')})),existingLinks:existingLinks.map(([a,b])=>norm(a,b)),plan:[],completedSteps:[],stepStates:{},executionLog:[],linkActionLog:[],keyPlan:[],fields:[],strategyNotes:''};
+}
+function getMission(){return missions.find(m=>m.id===currentId)||missions[0];}
+function validCoords(lat,lon){return Number.isFinite(lat)&&Number.isFinite(lon)&&lat>=-90&&lat<=90&&lon>=-180&&lon<=180;}
+function normalizePortal(x,i){return{id:Number(x.id??i+1),name:String(x.name||x.title||`Portal ${i+1}`).trim(),lat:Number(x.lat),lon:Number(x.lon),keysAvailable:Math.max(0,Math.floor(Number(x.keysAvailable??x.keys??0)||0)),notes:String(x.notes||x.zone||'').trim()};}
+function normalizeStep(x,i,ids){const from=Number(x.from??x.origin),to=Number(x.to??x.destination),step=Number(x.step??x.order??i+1);if(!ids.has(from)||!ids.has(to)||from===to||!Number.isInteger(step)||step<1)return null;return{step,from,to,phase:String(x.phase||x.fase||''),keyRequired:x.keyRequired===undefined?true:x.keyRequired===true,keyQuantity:Math.max(0,Math.floor(Number(x.keyQuantity??(x.keyRequired===false?0:1))||0)),fieldsClosed:x.fieldsClosed??x.fields??'',reason:String(x.reason||x.motivo||''),note:String(x.note||'')};}
+function dedupeLinks(arr){const seen=new Set();return arr.filter(x=>{const p=norm(x.from??x.a,x.to??x.b),k=p.from+'-'+p.to;if(p.from===p.to||seen.has(k))return false;seen.add(k);x.from=p.from;x.to=p.to;return true;});}
+
+function sanitizeMission(m){
+ const raw=Array.isArray(m.portals)?m.portals:[],p=raw.map(normalizePortal).filter(x=>Number.isInteger(x.id)&&x.id>0&&x.name&&validCoords(x.lat,x.lon));
+ const ids=new Set(p.map(x=>x.id));
+ if(ids.size!==p.length)throw new Error('La misión contiene IDs de portal duplicados.');
+ const el=dedupeLinks((m.existingLinks||[]).map(x=>({from:Number(x.from??x.a),to:Number(x.to??x.b)})).filter(x=>ids.has(x.from)&&ids.has(x.to)));
+ const plan=(m.plan||[]).map((x,i)=>normalizeStep(x,i+1,ids)).filter(Boolean);
+ const steps=new Set(plan.map(x=>x.step));
+ if(steps.size!==plan.length)throw new Error('La misión contiene números de paso duplicados.');
+ const done=(m.completedSteps||[]).map(Number).filter(n=>steps.has(n));
+ const states={};for(const [k,v] of Object.entries(m.stepStates||{}))if(steps.has(Number(k))&&['done','skipped','blocked','pending'].includes(v))states[Number(k)]=v;done.forEach(n=>states[n]='done');
+ const linkActionLog=Array.isArray(m.linkActionLog)?m.linkActionLog.filter(x=>x&&['add','remove'].includes(x.action)&&x.link&&ids.has(Number(x.link.from))&&ids.has(Number(x.link.to))).slice(-50):[];
+ return{id:m.id||uuid(),name:String(m.name||m.title||'Misión importada'),createdAt:m.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString(),portals:p,existingLinks:el,plan:plan.sort((a,b)=>a.step-b.step),completedSteps:[...new Set(done)],stepStates:states,executionLog:Array.isArray(m.executionLog)?m.executionLog.slice(-200):[],linkActionLog,keyPlan:Array.isArray(m.keyPlan)?m.keyPlan:[],fields:Array.isArray(m.fields)?m.fields:[],strategyNotes:String(m.strategyNotes||'')};
+}
+
+function upsertCatalogPortals(portals,missionName=''){
+ if(!Array.isArray(portals))return;
+ const mapByCoord=new Map(globalCatalog.map(item=>[item.uid,item]));
+ portals.forEach(p=>{
+  if(!p||!validCoords(p.lat,p.lon))return;
+  const uid=coordKey(p.lat,p.lon);
+  const existing=mapByCoord.get(uid);
+  const cleanName=String(p.name||'').trim();
+  const cleanNotes=String(p.notes||'').trim();
+  if(existing){
+   if(cleanName&&(!existing.name||isGenericName(existing.name))&&!isGenericName(cleanName))existing.name=cleanName;
+   else if(cleanName&&!isGenericName(cleanName))existing.name=cleanName;
+   if(cleanNotes)existing.notes=cleanNotes;
+   if(missionName&&!existing.missions.includes(missionName))existing.missions.push(missionName);
+   existing.updatedAt=new Date().toISOString();
+  }else{
+   const entry={uid,name:cleanName||'Portal histórico',lat:Number(p.lat),lon:Number(p.lon),notes:cleanNotes,missions:missionName?[missionName]:[],updatedAt:new Date().toISOString()};
+   mapByCoord.set(uid,entry);
+  }
+ });
+ globalCatalog=[...mapByCoord.values()].sort((a,b)=>a.name.localeCompare(b.name,'es'));
+}
+
+function syncAllMissionsToCatalog(){
+ missions.forEach(m=>upsertCatalogPortals(m.portals,m.name));
+}
+
+function getStateSnapshot(){return{missions,currentId,globalCatalog,workerUrl};}
+function loadState(){
+ let raw=null;
+ try{raw=localStorage.getItem(STORE);}catch(e){storageBlocked=true;storageError='El navegador no permite acceder al almacenamiento local. No se guardarán cambios automáticamente.';missions=[makeMission('Nueva misión · almacenamiento externo')];currentId=missions[0].id;syncAllMissionsToCatalog();return;}
+ if(raw){
+  try{
+   const d=JSON.parse(raw);
+   if(!d||!Array.isArray(d.missions))throw new Error('Estructura de almacenamiento no reconocida.');
+   missions=d.missions.map(sanitizeMission);
+   if(!missions.length)throw new Error('No se encontraron misiones válidas.');
+   currentId=missions.some(m=>m.id===d.currentId)?d.currentId:missions[0].id;
+   globalCatalog=Array.isArray(d.globalCatalog)?d.globalCatalog.filter(x=>x&&x.uid&&validCoords(x.lat,x.lon)).map(x=>({uid:String(x.uid),name:String(x.name||'Portal'),lat:Number(x.lat),lon:Number(x.lon),notes:String(x.notes||''),missions:Array.isArray(x.missions)?x.missions.map(String):[],updatedAt:x.updatedAt||new Date().toISOString()})):[];
+   workerUrl=typeof d.workerUrl==='string'&&d.workerUrl.trim()?d.workerUrl.trim():DEFAULT_WORKER_URL;
+   syncAllMissionsToCatalog();
+   return;
+  }catch(e){
+   storageBlocked=true;recoveryRaw=raw;storageError=`No se ha podido leer el guardado anterior: ${e.message}`;
+   try{localStorage.setItem(RECOVERY_STORE,raw);}catch(_){}
+   missions=[makeMission('Recuperación pendiente · no guardar')];currentId=missions[0].id;syncAllMissionsToCatalog();return;
+  }
+ }
+ let old=null;try{const prev=localStorage.getItem(OLD_STORE);if(prev){const x=JSON.parse(prev);if(Array.isArray(x))old=x.map(z=>[z.a,z.b]);}}catch(_){}
+ const m=makeMission();if(old)m.existingLinks=old.map(x=>norm(x[0],x[1]));
+ missions=[m];currentId=m.id;syncAllMissionsToCatalog();saveState();
+}
+function saveState(){
+ syncAllMissionsToCatalog();
+ if(storageBlocked)return false;
+ const m=getMission();if(m)m.updatedAt=new Date().toISOString();
+ try{localStorage.setItem(STORE,JSON.stringify(getStateSnapshot()));renderStorageBanner();return true;}catch(e){storageBlocked=true;storageError='El navegador no ha podido guardar los cambios (almacenamiento lleno o bloqueado). Exporta una copia JSON.';renderStorageBanner();return false;}
+}
+function setStatus(msg,ok=true){const el=$('mapStatus');if(!el)return;el.textContent=msg;el.className='status '+(ok?'ok':'');}
+function renderStorageBanner(){const el=$('storageBanner');if(!el)return;if(storageBlocked){el.classList.remove('hide');$('storageMessage').textContent=storageError||'Guardado automático bloqueado.';}else{el.classList.add('hide');}}
+function downloadText(filename,text,mime='application/json'){const blob=new Blob([text],{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
+function downloadRecovery(){let raw=recoveryRaw||'';try{raw=raw||localStorage.getItem(RECOVERY_STORE)||'';}catch(_){}if(!raw){alert('No hay copia de recuperación disponible en este navegador.');return;}downloadText('Ingress_Field_Desk_recuperacion_datos_originales.json',raw);}
+function startFreshStorage(){if(!confirm('Se iniciará un almacenamiento nuevo. La copia de recuperación del guardado anterior se conservará, pero no se integrará automáticamente. ¿Continuar?'))return;storageBlocked=false;missions=[makeMission('Nueva misión')];currentId=missions[0].id;saveState();renderAll();setStatus('Almacenamiento nuevo inicializado. Importa una copia de seguridad si la tienes.');}
+function showView(name){if(name!=='map'&&linkModeActive){linkModeActive=false;selectedPortal=null;if(map)renderMap();}activeView=name;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.view===name));if(name==='map'&&map)setTimeout(()=>{map.invalidateSize({pan:false});updateLinkModeButton();},220);if(name==='execution')renderExecution();if(name==='missions')renderMissions();}
+
+function convexHull(points){
+ if(points.length<3)return points;
+ const pts=[...points].sort((a,b)=>a[1]===b[1]?a[0]-b[0]:a[1]-b[1]);
+ const cross=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+ const lower=[];for(const p of pts){while(lower.length>=2&&cross(lower[lower.length-2],lower[lower.length-1],p)<=0)lower.pop();lower.push(p);}
+ const upper=[];for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(upper.length>=2&&cross(upper[upper.length-2],upper[upper.length-1],p)<=0)upper.pop();upper.push(p);}
+ upper.pop();lower.pop();
+ return lower.concat(upper);
+}
+
+function addHistoricalPortalToActive(lat,lon,name,notes=''){
+ const m=getMission();
+ const key=coordKey(lat,lon);
+ const exists=m.portals.find(p=>coordKey(p.lat,p.lon)===key);
+ if(exists){
+  setStatus(`Ese portal ya está en la misión actual con el ID ${exists.id} (${exists.name}).`,false);
+  if(map){map.setView([exists.lat,exists.lon],18);markers.get(exists.id)?.openPopup();}
+  return;
+ }
+ const id=Math.max(0,...m.portals.map(p=>p.id))+1;
+ m.portals.push({id,name:String(name||`Portal ${id}`).trim(),lat:Number(lat),lon:Number(lon),keysAvailable:0,notes:String(notes||'').trim()});
+ saveState();renderAll();
+ setStatus(`Portal «${name}» añadido a la misión actual con ID ${id}.`);
+}
+
+function initMap(){
+ if(!window.L){$('map').innerHTML='<div style="padding:18px;color:#213747;font-weight:700">No se ha podido cargar Leaflet. Comprueba Internet. Los datos se conservan localmente.</div>';return;}
+ map=L.map('map',{zoomControl:true,preferCanvas:true}).setView([39.471,-0.4187],16);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,attribution:'© OpenStreetMap'}).addTo(map);
+ layers=L.layerGroup().addTo(map);renderMap();fitMap();
+}
+function iconFor(id,sel=false,variant='active'){
+ const cls=variant==='other'?'portal-marker other-mission':variant==='history'?'portal-marker history-only':'portal-marker'+(sel?' selected':'');
+ const size=variant==='active'?[29,29]:[24,24],anchor=variant==='active'?[14,14]:[12,12];
+ return L.divIcon({className:cls,html:`<div>${esc(id)}</div>`,iconSize:size,iconAnchor:anchor});
+}
+function stateOf(step,m=getMission()){const saved=m.stepStates?.[step];return saved||((m.completedSteps||[]).includes(step)?'done':'pending');}
+
+function renderMap(){
+ const m=getMission();if(!map||!m||!window.L||!layers)return;
+ layers.clearLayers();markers.clear();
+ const activeCoordSet=new Set(m.portals.map(p=>coordKey(p.lat,p.lon)));
+
+ if(mapContextMode==='all-missions'){
+  const palette=['#52c7ea','#f59e0b','#a78aff','#38bdf8','#fb7185'];
+  missions.filter(om=>om.id!==m.id).forEach((om,idx)=>{
+   const col=palette[idx%palette.length];
+   if(om.portals.length>=3&&window.L.polygon){
+    const hull=convexHull(om.portals.map(p=>[p.lat,p.lon]));
+    if(hull.length>=3){
+     const area=L.polygon(hull,{color:col,weight:2,dashArray:'6,6',opacity:.75,fillColor:col,fillOpacity:.06,interactive:false}).addTo(layers);
+     area.bindTooltip(`Misión: ${om.name} (${om.portals.length} portales)`);
+    }
+   }
+   (om.existingLinks||[]).forEach(lk=>{
+    const a=om.portals.find(p=>p.id===lk.from),b=om.portals.find(p=>p.id===lk.to);
+    if(a&&b)L.polyline([[a.lat,a.lon],[b.lat,b.lon]],{color:col,weight:2,dashArray:'4,6',opacity:.45,interactive:false}).addTo(layers);
+   });
+   om.portals.forEach(op=>{
+    if(activeCoordSet.has(coordKey(op.lat,op.lon)))return;
+    const mk=L.marker([op.lat,op.lon],{icon:iconFor('•',false,'other'),title:`[${om.name}] ${op.name}`,zIndexOffset:200}).addTo(layers);
+    mk.bindPopup(`<strong>${esc(op.name)}</strong><br><span class="pill hist">${esc(om.name)}</span><br><span>${op.lat.toFixed(6)}, ${op.lon.toFixed(6)}</span>${op.notes?'<br>Nota: '+esc(op.notes):''}<button type="button" class="link-popup-add" data-add-hist="1">＋ Añadir a misión actual</button>`);
+    mk.on('popupopen',ev=>{const btn=ev.popup.getElement()?.querySelector('[data-add-hist]');if(btn)btn.addEventListener('click',()=>{map.closePopup();addHistoricalPortalToActive(op.lat,op.lon,op.name,op.notes);});});
+   });
+  });
+ }else if(mapContextMode==='global-history'){
+  globalCatalog.forEach(gp=>{
+   if(activeCoordSet.has(gp.uid))return;
+   const mk=L.marker([gp.lat,gp.lon],{icon:iconFor('H',false,'history'),title:gp.name,zIndexOffset:150}).addTo(layers);
+   const mLabel=gp.missions.length?gp.missions.join(', '):'Historial';
+   mk.bindPopup(`<strong>${esc(gp.name)}</strong><br><span class="pill hist">${esc(mLabel)}</span><br><span>${gp.lat.toFixed(6)}, ${gp.lon.toFixed(6)}</span>${gp.notes?'<br>Nota: '+esc(gp.notes):''}<button type="button" class="link-popup-add" data-add-hist="1">＋ Añadir a misión actual</button>`);
+   mk.on('popupopen',ev=>{const btn=ev.popup.getElement()?.querySelector('[data-add-hist]');if(btn)btn.addEventListener('click',()=>{map.closePopup();addHistoricalPortalToActive(gp.lat,gp.lon,gp.name,gp.notes);});});
+  });
+ }
+
+ (m.fields||[]).forEach((f,i)=>{if(!Array.isArray(f.portals)||f.portals.length<3||!window.L.polygon)return;const pts=f.portals.map(id=>getPortal(id)).filter(Boolean);if(pts.length===f.portals.length){const poly=L.polygon(pts.map(p=>[p.lat,p.lon]),{color:'#b78aff',weight:2,opacity:.85,fillColor:'#b78aff',fillOpacity:.09,interactive:false}).addTo(layers);poly.bindTooltip(`Field · ${f.name||f.label||i+1}`);}});
+ m.plan.forEach(step=>{const st=stateOf(step.step,m),active=nextStep(m)?.step===step.step;const color=st==='done'?'#76d6a5':st==='blocked'?'#ff8b57':st==='skipped'?'#95a2ad':active?'#ffcf74':'#77b7ff';drawLine(step.from,step.to,color,active?6:4,active?1:.72,`Plan ${step.step} · ${step.from} → ${step.to} · ${st}`);});
+ m.existingLinks.forEach(link=>drawExistingLink(link));
+
+ m.portals.forEach(p=>{
+  const marker=L.marker([p.lat,p.lon],{icon:iconFor(p.id,p.id===selectedPortal,'active'),title:`${p.id} · ${p.name}`,keyboard:true,zIndexOffset:1000}).addTo(layers);
+  marker.bindPopup(`<strong>${p.id} · ${esc(p.name)}</strong><br><span>${p.lat.toFixed(6)}, ${p.lon.toFixed(6)}</span><br>Llaves disponibles: ${p.keysAvailable}${p.notes?'<br>Nota: '+esc(p.notes):''}`);
+  marker.on('click',()=>onMapPortal(p.id));markers.set(p.id,marker);
+ });
+
+ $('mapPortalBadge').textContent=m.portals.length+' portales';$('statPortals').textContent=m.portals.length;$('statLinks').textContent=m.existingLinks.length;$('statFields').textContent=m.plan.length;$('mapSubtitle').textContent=m.name;
+ const undo=$('undoLink');if(undo)undo.disabled=!(m.linkActionLog&&m.linkActionLog.length);
+ const mode=$('mapAddLink');if(mode){mode.textContent=linkModeActive?'Cancelar enlace':'＋ Registrar enlace';mode.classList.toggle('gold',linkModeActive);}
+}
+function drawLine(a,b,color,weight,opacity,tip){const p1=getPortal(a),p2=getPortal(b);if(!p1||!p2)return;const line=L.polyline([[p1.lat,p1.lon],[p2.lat,p2.lon]],{color,weight,opacity,interactive:false}).addTo(layers);line.bindTooltip(tip);}
+function drawExistingLink(link){
+ const p1=getPortal(link.from),p2=getPortal(link.to);if(!p1||!p2)return;
+ const points=[[p1.lat,p1.lon],[p2.lat,p2.lon]],title=`Existente · ${link.from} ↔ ${link.to}`;
+ const hit=L.polyline(points,{color:'#ed536d',weight:24,opacity:.015,interactive:true,bubblingMouseEvents:false}).addTo(layers);
+ hit.bindPopup(`<strong>${esc(title)}</strong><p class="link-popup-copy">Este enlace ya está registrado como construido.</p><button type="button" class="link-popup-remove" data-remove-existing="1">Eliminar enlace existente</button>`,{closeButton:true,autoPan:true});
+ hit.on('popupopen',event=>{const btn=event.popup.getElement()?.querySelector('[data-remove-existing]');if(btn)btn.addEventListener('click',()=>{map.closePopup();removeExisting(link.from,link.to);});});
+ const visible=L.polyline(points,{color:'#ed536d',weight:4,opacity:.96,interactive:false}).addTo(layers);visible.bindTooltip(title);
+}
+function getPortal(id){return getMission().portals.find(p=>p.id===Number(id));}
+function updateLinkModeButton(){const b=$('mapAddLink');if(!b)return;b.textContent=linkModeActive?'Cancelar enlace':'＋ Registrar enlace';b.classList.toggle('gold',linkModeActive);}
+function toggleLinkMode(){
+ if(linkModeActive){linkModeActive=false;selectedPortal=null;renderMap();setStatus('Registro de enlace cancelado. No se han modificado los enlaces.');return;}
+ if(getMission().portals.length<2){setStatus('Necesitas al menos dos portales para registrar un enlace.',false);return;}
+ linkModeActive=true;selectedPortal=null;renderMap();setStatus('Modo enlace activado: toca primero el portal de origen y después el destino.',false);
+}
+function onMapPortal(id){
+ if(!linkModeActive){markers.get(id)?.openPopup();setStatus(`Portal ${id} seleccionado. Para crear un enlace, activa «Registrar enlace».`);return;}
+ if(selectedPortal===null){selectedPortal=id;renderMap();markers.get(id)?.openPopup();setStatus(`Origen ${id} seleccionado. Ahora toca el portal de destino.`,false);return;}
+ if(selectedPortal===id){selectedPortal=null;linkModeActive=false;renderMap();setStatus('Registro de enlace cancelado.');return;}
+ const from=selectedPortal;selectedPortal=null;linkModeActive=false;renderMap();addExisting(from,id);
+}
+function recordLinkAction(action,link){const m=getMission();m.linkActionLog=m.linkActionLog||[];m.linkActionLog.push({action,link:{from:link.from,to:link.to},at:new Date().toISOString()});m.linkActionLog=m.linkActionLog.slice(-50);}
+function addExisting(a,b){const m=getMission();if(Number(a)===Number(b))return setStatus('Elige dos portales diferentes.',false);const x=norm(a,b);if(!getPortal(x.from)||!getPortal(x.to))return setStatus('El enlace hace referencia a un portal inexistente.',false);if(m.existingLinks.some(y=>y.from===x.from&&y.to===x.to))return setStatus('Ese enlace ya está registrado.',false);m.existingLinks.push(x);recordLinkAction('add',x);saveState();renderAll();setStatus(`Enlace existente añadido: ${x.from} ↔ ${x.to}. Puedes deshacerlo desde el mapa.`);}
+function removeExisting(a,b){const m=getMission(),x=norm(a,b),before=m.existingLinks.length;m.existingLinks=m.existingLinks.filter(y=>y.from!==x.from||y.to!==x.to);if(before===m.existingLinks.length)return setStatus('Ese enlace ya no está en la lista.',false);linkModeActive=false;selectedPortal=null;recordLinkAction('remove',x);saveState();renderAll();setStatus(`Enlace ${x.from} ↔ ${x.to} eliminado. Puedes recuperarlo con «Deshacer enlace».`);}
+function undoLinkAction(){const m=getMission(),action=m.linkActionLog?.pop();if(!action)return setStatus('No hay ninguna acción de enlace que deshacer.',false);linkModeActive=false;selectedPortal=null;const x=norm(action.link.from,action.link.to);if(action.action==='add'){m.existingLinks=m.existingLinks.filter(y=>y.from!==x.from||y.to!==x.to);setStatus(`Alta revertida: enlace ${x.from} ↔ ${x.to} eliminado.`);}else{if(!getPortal(x.from)||!getPortal(x.to)){m.linkActionLog.push(action);return setStatus('No se puede recuperar el enlace porque falta uno de sus portales.',false);}if(!m.existingLinks.some(y=>y.from===x.from&&y.to===x.to))m.existingLinks.push(x);setStatus(`Eliminación revertida: enlace ${x.from} ↔ ${x.to} recuperado.`);}saveState();renderAll();}
+function renderSelects(){const m=getMission();for(const id of ['linkFrom','linkTo']){const el=$(id),old=el.value;el.replaceChildren();m.portals.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=`${p.id} · ${p.name}`;el.append(o);});if([...el.options].some(o=>o.value===old))el.value=old;}if($('linkTo').options.length>1&&$('linkTo').selectedIndex===0)$('linkTo').selectedIndex=1;}
+function renderExisting(){const m=getMission();$('existingCount').textContent=m.existingLinks.length;const el=$('existingList');el.replaceChildren();if(!m.existingLinks.length){el.innerHTML='<div class="empty">No hay enlaces existentes registrados.</div>';return;}m.existingLinks.forEach(x=>{const a=getPortal(x.from),b=getPortal(x.to),row=document.createElement('div');row.className='rowitem';row.innerHTML=`<span class="link-bullet"></span><div class="rowmain"><div class="rowtitle">${x.from} ↔ ${x.to}</div><div class="rowsub">${esc(a?.name||'')} · ${esc(b?.name||'')}</div></div><button class="iconbtn remove" aria-label="Eliminar enlace" title="Eliminar">×</button>`;row.querySelector('button').addEventListener('click',()=>removeExisting(x.from,x.to));el.append(row);});}
+
+function renderPortals(){
+ const m=getMission(),q=$('portalSearch').value.trim().toLocaleLowerCase('es');
+ $('portalTotal').textContent=m.portals.length;
+ $('historyTabCount').textContent=globalCatalog.length;
+ const el=$('portalList');el.replaceChildren();
+ m.portals.filter(p=>String(p.id).includes(q)||p.name.toLocaleLowerCase('es').includes(q)||(p.notes||'').toLocaleLowerCase('es').includes(q)).forEach(p=>{
+  const row=document.createElement('div');row.className='rowitem';
+  row.innerHTML=`<span class="num">${p.id}</span><div class="rowmain"><div class="rowtitle">${esc(p.name)}</div><div class="rowsub">${p.lat.toFixed(6)}, ${p.lon.toFixed(6)} · Llaves: ${p.keysAvailable}${p.notes?' · '+esc(p.notes):''}</div></div><button class="iconbtn" title="Centrar mapa">⌖</button><button class="iconbtn" title="Editar portal y llaves">✎</button><button class="iconbtn remove" title="Eliminar portal">×</button>`;
+  const [focus,edit,del]=row.querySelectorAll('button');
+  focus.addEventListener('click',()=>{showView('map');setTimeout(()=>{if(map){map.invalidateSize({pan:false});map.setView([p.lat,p.lon],19);markers.get(p.id)?.openPopup();}},260);});
+  edit.addEventListener('click',()=>editPortal(p.id));
+  del.addEventListener('click',()=>deletePortal(p.id));
+  el.append(row);
+ });
+ if(!el.children.length)el.innerHTML='<div class="empty">No se encontraron portales en esta misión.</div>';
+ renderHistoryList();
+}
+
+function renderHistoryList(){
+ const m=getMission(),q=$('historySearch').value.trim().toLocaleLowerCase('es'),el=$('historyList');
+ if(!el)return;
+ el.replaceChildren();
+ const activeCoords=new Set(m.portals.map(p=>coordKey(p.lat,p.lon)));
+ const filtered=globalCatalog.filter(g=>g.name.toLocaleLowerCase('es').includes(q)||(g.notes||'').toLocaleLowerCase('es').includes(q)||g.missions.some(mn=>mn.toLocaleLowerCase('es').includes(q)));
+ if(!filtered.length){el.innerHTML='<div class="empty">No hay portales que coincidan en el historial global.</div>';return;}
+ filtered.forEach(g=>{
+  const inCurrent=activeCoords.has(g.uid);
+  const row=document.createElement('div');row.className='rowitem';
+  const mText=g.missions.length?g.missions.slice(0,2).join(', ')+(g.missions.length>2?` (+${g.missions.length-2})`:''):'Historial';
+  row.innerHTML=`<span class="num hist">H</span><div class="rowmain"><div class="rowtitle">${esc(g.name)} ${inCurrent?'<span class="pill done">En misión</span>':''}</div><div class="rowsub">${g.lat.toFixed(6)}, ${g.lon.toFixed(6)} · ${esc(mText)}${g.notes?' · '+esc(g.notes):''}</div></div><button class="iconbtn" title="Ver en mapa">⌖</button><button class="iconbtn add" title="Añadir a misión actual" ${inCurrent?'disabled':''}>＋</button>`;
+  const [focusBtn,addBtn]=row.querySelectorAll('button');
+  focusBtn.addEventListener('click',()=>{
+   if(mapContextMode==='active'){mapContextMode='global-history';$('mapContextLayer').value='global-history';renderMap();}
+   showView('map');
+   setTimeout(()=>{if(map){map.invalidateSize({pan:false});map.setView([g.lat,g.lon],18);}},260);
+  });
+  addBtn.addEventListener('click',()=>{addHistoricalPortalToActive(g.lat,g.lon,g.name,g.notes);});
+  el.append(row);
+ });
+}
+
+function editPortal(id){const p=getPortal(id);if(!p)return;const name=prompt('Nombre del portal:',p.name);if(name===null)return;const lat=prompt('Latitud WGS84:',String(p.lat));if(lat===null)return;const lon=prompt('Longitud WGS84:',String(p.lon));if(lon===null)return;const keys=prompt('Llaves de este portal que tienes disponibles (número):',String(p.keysAvailable));if(keys===null)return;const la=Number(lat),lo=Number(lon),k=Number(keys);if(!name.trim()||!validCoords(la,lo)||!Number.isInteger(k)||k<0){alert('Datos no válidos. Comprueba nombre, coordenadas y número de llaves.');return;}Object.assign(p,{name:name.trim(),lat:la,lon:lo,keysAvailable:k});saveState();renderAll();showView('map');setTimeout(()=>{if(map){map.invalidateSize({pan:false});map.setView([p.lat,p.lon],18);markers.get(id)?.openPopup();}},260);setStatus(`Portal ${id} actualizado.`);}
+function deletePortal(id){const m=getMission(),links=m.existingLinks.filter(x=>x.from===id||x.to===id).length,steps=m.plan.filter(x=>x.from===id||x.to===id).length;if(!confirm(`Eliminar portal ${id} «${getPortal(id)?.name}»\n\nTambién se eliminarán ${links} enlaces existentes y ${steps} pasos del plan que dependen de él. ¿Continuar?`))return;m.portals=m.portals.filter(p=>p.id!==id);m.existingLinks=m.existingLinks.filter(x=>x.from!==id&&x.to!==id);m.linkActionLog=(m.linkActionLog||[]).filter(a=>a.link.from!==id&&a.link.to!==id);m.plan=m.plan.filter(x=>x.from!==id&&x.to!==id);const ids=new Set(m.plan.map(x=>x.step));m.completedSteps=m.completedSteps.filter(n=>ids.has(n));m.executionLog=(m.executionLog||[]).filter(a=>ids.has(Number(a.step)));Object.keys(m.stepStates).forEach(n=>{if(!ids.has(Number(n)))delete m.stepStates[n];});m.keyPlan=[];m.fields=[];saveState();renderAll();setStatus(`Portal ${id} eliminado junto con sus dependencias.`);}
+
+function applyImportedPortals(parsedList,sourceLabel){
+ const m=getMission();
+ if(!parsedList.length){
+  $('coordImportInfo').textContent='No se detectó ninguna coordenada válida.';
+  return setStatus('No se detectaron coordenadas válidas.',false);
+ }
+ if(coordMode==='replace'&&!confirm(`Vas a reemplazar los ${m.portals.length} portales de esta misión por ${parsedList.length} portales nuevos y borrar enlaces y plan. (El historial global conservará los anteriores). ¿Continuar?`))return;
+
+ let addedPortals=[];
+ let skippedDuplicates=0;
+ if(coordMode==='replace'){
+  m.portals=parsedList.map((p,idx)=>({...p,id:idx+1}));
+  m.existingLinks=[];m.plan=[];m.completedSteps=[];m.stepStates={};m.executionLog=[];m.linkActionLog=[];m.keyPlan=[];m.fields=[];m.strategyNotes='';
+  addedPortals=[...m.portals];
+ }else{
+  const existingCoords=new Set(m.portals.map(p=>coordKey(p.lat,p.lon)));
+  let nextId=Math.max(0,...m.portals.map(p=>p.id))+1;
+  parsedList.forEach(p=>{
+   const ck=coordKey(p.lat,p.lon);
+   if(existingCoords.has(ck)){skippedDuplicates++;return;}
+   existingCoords.add(ck);
+   const item={id:nextId++,name:p.name,lat:p.lat,lon:p.lon,keysAvailable:Number(p.keysAvailable)||0,notes:String(p.notes||'').trim()};
+   m.portals.push(item);
+   addedPortals.push(item);
+  });
+ }
+
+ selectedPortal=null;linkModeActive=false;
+ if(coordMode==='replace'){coordMode='add';document.querySelectorAll('[data-coordmode]').forEach(b=>b.classList.toggle('active',b.dataset.coordmode==='add'));}
+ saveState();renderAll();
+ if(!addedPortals.length&&skippedDuplicates>0){
+  $('coordImportInfo').textContent=`Todos los portales detectados (${skippedDuplicates}) ya estaban cargados en esta misión.`;
+  return setStatus('Los portales ya existían en la misión actual.',false);
+ }
+ $('bulkCoords').value='';
+ const idSummary=addedPortals.slice(0,8).map(p=>p.id).join(', ')+(addedPortals.length>8?'…':'');
+ const dupNote=skippedDuplicates?` (${skippedDuplicates} duplicado(s) omitido(s))`:'';
+ $('coordImportInfo').textContent=`Correcto (${sourceLabel}): ${addedPortals.length} portal(es) cargado(s)${dupNote}. IDs: ${idSummary}. Guardado en misión e historial global.`;
+ showView('map');
+ setTimeout(()=>{if(map){map.invalidateSize({pan:false});fitMap(addedPortals);const first=addedPortals[0];if(addedPortals.length===1&&first)markers.get(first.id)?.openPopup();}},260);
+ setStatus(`${addedPortals.length} portal(es) incorporado(s) con ${sourceLabel}.`);
+}
+
+async function importCoordinatesWithAI(){
+ if(aiBusy)return;
+ const raw=$('bulkCoords').value.trim();
+ if(!raw)return setStatus('Pega primero las coordenadas o el texto a procesar.',false);
+ const endpoint=(workerUrl||DEFAULT_WORKER_URL).trim();
+ if(!endpoint)return setStatus('Configura primero la URL del Worker en la pestaña Misiones.',false);
+
+ aiBusy=true;
+ const btn=$('importCoordsAI');
+ const originalHtml=btn.innerHTML;
+ btn.disabled=true;
+ btn.innerHTML='<span class="spinner"></span> Procesando con IA…';
+ $('coordImportInfo').textContent='Enviando texto a Gemini a través de tu Cloudflare Worker…';
+
+ try{
+  const res=await fetch(endpoint,{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({text:raw})
+  });
+  let data=null;
+  try{data=await res.json();}catch(_){throw new Error('La respuesta del Worker no es JSON válido.');}
+  if(!res.ok){
+   throw new Error(data&&data.error?data.error:`Error HTTP ${res.status} del Worker.`);
+  }
+  const rawList=Array.isArray(data&&data.portals)?data.portals:[];
+  const validList=rawList
+   .filter(p=>p&&validCoords(Number(p.lat),Number(p.lon)))
+   .map((p,idx)=>({
+    id:idx+1,
+    name:String(p.name||`Portal ${idx+1}`).trim(),
+    lat:Number(p.lat),
+    lon:Number(p.lon),
+    keysAvailable:Math.max(0,Math.floor(Number(p.keysAvailable)||0)),
+    notes:String(p.notes||'').trim()
+   }));
+
+  if(!validList.length){
+   $('coordImportInfo').textContent='La IA no encontró coordenadas válidas en el texto pegado. Revisa el contenido o prueba con otro formato.';
+   setStatus('No se detectaron portales válidos en la respuesta de la IA.',false);
+   return;
+  }
+  applyImportedPortals(validList,'IA Gemini');
+ }catch(err){
+  $('coordImportInfo').textContent=`Error al conectar con la IA: ${err.message}. Puedes usar «Parser local rápido» como alternativa.`;
+  setStatus(`Error IA: ${err.message}`,false);
+ }finally{
+  aiBusy=false;
+  btn.disabled=false;
+  btn.innerHTML=originalHtml;
+ }
+}
+
+function isNumeric(x){return /^-?\d+(?:[.,]\d+)?$/.test(String(x).trim());}
+function numberValue(x){const t=String(x??'').trim();return Number(t.replace(/^(-?\d+),(\d+)$/,'$1.$2'));}
+function parseCoordinateLine(line,nextId){
+ let s=String(line||'').trim().replace(/^[•*\-]+\s*/, '');
+ if(!s||/^\s*(#|\/\/)/.test(s))return null;
+ let id=null,name='',lat=NaN,lon=NaN,keysAvailable=0;
+ const parts=s.split(/[;\t|]/).map(x=>x.trim()).filter((x,i,a)=>!(x===''&&i===a.length-1));
+ if(parts.length===2&&isNumeric(parts[0])&&isNumeric(parts[1])){lat=numberValue(parts[0]);lon=numberValue(parts[1]);}
+ else if(parts.length>=4&&/^\d+$/.test(parts[0])&&!isNumeric(parts[1])&&isNumeric(parts[2])&&isNumeric(parts[3])){id=Number(parts[0]);name=parts[1];lat=numberValue(parts[2]);lon=numberValue(parts[3]);if(parts[4]!==undefined&&parts[4]!=='')keysAvailable=numberValue(parts[4]);}
+ else if(parts.length===3&&/^\d+$/.test(parts[0])&&isNumeric(parts[1])&&isNumeric(parts[2])){id=Number(parts[0]);lat=numberValue(parts[1]);lon=numberValue(parts[2]);}
+ else if(parts.length>=3&&isNumeric(parts[1])&&isNumeric(parts[2])){name=parts[0];lat=numberValue(parts[1]);lon=numberValue(parts[2]);if(parts[3]!==undefined&&parts[3]!=='')keysAvailable=numberValue(parts[3]);}
+ else {
+   let match=s.match(/!3d(-?\d{1,3}(?:\.\d+)?)!4d(-?\d{1,3}(?:\.\d+)?)/i)||s.match(/[?&](?:ll|pll|q)=(-?\d{1,3}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)/i);
+   let matchIndex=0;
+   if(!match){const re=/(-?\d{1,3}(?:[.,]\d+)?)\s*(?:,|;|\s)\s*(-?\d{1,3}(?:[.,]\d+)?)/g;let candidate;while((candidate=re.exec(s))!==null){const a=numberValue(candidate[1]),b=numberValue(candidate[2]);if(validCoords(a,b)||validCoords(b,a)){match=candidate;matchIndex=candidate.index;break;}}}
+   if(!match)return{error:`No encuentro un par de coordenadas reconocible en: ${s}`};
+   lat=numberValue(match[1]);lon=numberValue(match[2]);
+   if(!validCoords(lat,lon)&&validCoords(lon,lat))[lat,lon]=[lon,lat];
+   let prefix=matchIndex?s.slice(0,matchIndex):'';
+   prefix=prefix.replace(/https?:\/\/\S+/gi,'').replace(/[|,;:@\-–—]+\s*$/,'').trim();
+   const idMatch=prefix.match(/^#?(\d+)\s*[.)\-:]\s*(.*)$/);if(idMatch){id=Number(idMatch[1]);name=idMatch[2].trim();}else name=prefix;
+ }
+ if(!validCoords(lat,lon)&&validCoords(lon,lat))[lat,lon]=[lon,lat];
+ if(!Number.isInteger(keysAvailable)||keysAvailable<0)return{error:`Número de llaves no válido: ${s}`};
+ if(!validCoords(lat,lon))return{error:`Coordenadas fuera de rango o no válidas: ${s}`};
+ if(id!==null&&(!Number.isInteger(id)||id<1))return{error:`ID de portal no válido: ${s}`};
+ if(!name)name=`Portal ${id||nextId}`;
+ return{id:id||nextId,name:name.trim(),lat,lon,keysAvailable,notes:''};
+}
+function importCoordinates(){
+ const raw=$('bulkCoords').value.trim();if(!raw)return setStatus('Pega primero las coordenadas.',false);
+ const m=getMission(),lines=raw.split(/\r?\n/),parsed=[],errors=[],seenIds=new Set();
+ let next=coordMode==='replace'?1:Math.max(0,...m.portals.map(p=>p.id))+1;
+ lines.forEach((line,i)=>{if(!line.trim()||/^\s*(#|\/\/)/.test(line))return;const p=parseCoordinateLine(line,next);if(p?.error){errors.push(`Línea ${i+1}: ${p.error}`);return;}if(!p)return;if(seenIds.has(p.id)){errors.push(`Línea ${i+1}: ID repetido en el pegado (${p.id}).`);return;}seenIds.add(p.id);parsed.push(p);next=Math.max(next,p.id+1);});
+ if(errors.length){$('coordImportInfo').textContent=`No se ha importado nada. Hay ${errors.length} línea(s) que corregir: ${errors.join(' · ')}`;setStatus(`No se importó nada: ${errors.length} error(es) en las coordenadas.`,false);return;}
+ applyImportedPortals(parsed,'Parser local');
+}
+
+function importBulkLinks(){const raw=$('bulkLinks').value.trim();if(!raw)return setStatus('Pega primero los enlaces.',false);const m=getMission(),ids=new Set(m.portals.map(p=>p.id)),seen=new Set(m.existingLinks.map(x=>`${x.from}-${x.to}`)),parsed=[],errors=[];raw.split(/\r?\n/).forEach((line,i)=>{const s=line.trim();if(!s||s.startsWith('#'))return;const v=s.split(/[;,\t]/).map(x=>x.trim());if(v.length!==2||!/^\d+$/.test(v[0])||!/^\d+$/.test(v[1])){errors.push(`Línea ${i+1}: usa ID_origen;ID_destino`);return;}const p=norm(Number(v[0]),Number(v[1])),k=`${p.from}-${p.to}`;if(p.from===p.to||!ids.has(p.from)||!ids.has(p.to))errors.push(`Línea ${i+1}: IDs inexistentes o iguales.`);else if(seen.has(k))errors.push(`Línea ${i+1}: enlace duplicado ${k}.`);else{seen.add(k);parsed.push(p);}});if(errors.length){alert('No se importó ningún enlace.\n\n'+errors.join('\n'));return;}if(!parsed.length)return setStatus('No hay enlaces nuevos para añadir.',false);m.existingLinks.push(...parsed);parsed.forEach(link=>recordLinkAction('add',link));saveState();renderAll();$('bulkLinks').value='';setStatus(`${parsed.length} enlaces existentes importados. Puedes deshacerlos uno a uno desde el mapa.`);}
+function nextStep(m=getMission()){return m.plan.find(s=>stateOf(s.step,m)==='pending')||null;}
+function computeKeyPlan(m=getMission()){const counts=new Map();m.plan.forEach(s=>{if(s.keyRequired!==false){const q=Math.max(0,Number(s.keyQuantity)||1);counts.set(s.to,(counts.get(s.to)||0)+q);}});return [...counts.entries()].sort((a,b)=>a[0]-b[0]).map(([portalId,required])=>{const p=m.portals.find(x=>x.id===portalId),available=p?.keysAvailable||0;return{portalId,keysRequired:required,keysAvailable:available,keysToCollect:Math.max(0,required-available)};});}
+function renderKeyPlan(m=getMission()){const host=$('keyPlanView');if(!host)return;const kp=computeKeyPlan(m);host.replaceChildren();if(!m.plan.length){host.innerHTML='<div class="empty">Importa un plan para calcular las llaves por portal de destino.</div>';return;}if(!kp.length){host.innerHTML='<div class="empty">El plan no marca llaves necesarias. Comprueba que esa información sea correcta.</div>';return;}kp.forEach(k=>{const p=m.portals.find(x=>x.id===k.portalId),r=document.createElement('div');r.className='rowitem';r.innerHTML=`<div class="num">${k.portalId}</div><div class="rowmain"><div class="rowtitle">${esc(p?.name||'Portal '+k.portalId)}</div><div class="rowsub">Necesarias: ${k.keysRequired} · Declaradas disponibles: ${k.keysAvailable} · Por conseguir: <strong>${k.keysToCollect}</strong></div></div><span class="pill ${k.keysToCollect?'active':'done'}">${k.keysToCollect?'Faltan':'OK'}</span>`;host.append(r);});}
+function renderFields(m=getMission()){const el=$('fieldsView');if(!el)return;el.replaceChildren();if(!m.fields?.length){el.innerHTML='<div class="empty">El plan todavía no incluye Fields previstos.</div>';return;}m.fields.forEach((f,i)=>{const row=document.createElement('div');row.className='rowitem';const portals=Array.isArray(f.portals)?f.portals.join(' · '):'';row.innerHTML=`<span class="num">${i+1}</span><div class="rowmain"><div class="rowtitle">${esc(f.name||f.label||`Field ${i+1}`)}</div><div class="rowsub">${esc(portals||f.description||f.note||'Estructura propuesta')}</div></div><span class="pill">${esc(f.phase||'Plan')}</span>`;el.append(row);});}
+function renderExecution(){const m=getMission(),states=m.plan.map(s=>stateOf(s.step,m)),total=m.plan.length,finished=states.filter(x=>x==='done').length,pending=states.filter(x=>x==='pending').length,skipped=states.filter(x=>x==='skipped').length,blocked=states.filter(x=>x==='blocked').length;$('execDone').textContent=finished;$('execPending').textContent=pending;$('execTotal').textContent=total;$('execProgress').style.width=(total?finished/total*100:0)+'%';$('execProgressText').textContent=`${total?Math.round(finished/total*100):0} % realizados · ${pending} pendientes · ${skipped} omitidos · ${blocked} bloqueados`;const current=nextStep(m),box=$('currentStep');box.replaceChildren();if(!total){box.innerHTML='<div class="card"><div class="empty">Todavía no hay un plan. Exporta tus datos a ChatGPT, solicita el plan e impórtalo aquí.</div></div>';}else if(!current){box.innerHTML=`<div class="card"><div class="status ${blocked?'':'ok'}">${blocked?`No quedan pasos pendientes, pero hay ${blocked} bloqueados. Revisa los bloqueos.`:'No quedan pasos pendientes.'}</div><p class="small muted">Realizados: ${finished} · Omitidos: ${skipped} · Bloqueados: ${blocked}. Comprueba siempre el estado real del juego.</p></div>`;}else{const a=getPortal(current.from),b=getPortal(current.to),keys=computeKeyPlan(m).find(x=>x.portalId===current.to);const card=document.createElement('div');card.className='step-card';card.innerHTML=`<div class="step-number">Siguiente enlace · Paso ${current.step}${current.phase?' · '+esc(current.phase):''}</div><div class="step-route">${current.from} → ${current.to}</div><div class="step-meta"><strong>${esc(a?.name||'Portal '+current.from)}</strong> → <strong>${esc(b?.name||'Portal '+current.to)}</strong><br>${current.keyRequired?`Llave del portal destino: ${current.keyQuantity||1}.`:'No requiere llave según el plan.'}${keys?` Inventario declarado en ese destino: ${keys.keysAvailable}; déficit estimado total: ${keys.keysToCollect}.`:''}${current.fieldsClosed!==''?'<br>Fields que se cierran: '+esc(current.fieldsClosed):''}${current.reason?'<br>Motivo: '+esc(current.reason):''}${current.note?'<br>Nota: '+esc(current.note):''}</div><div class="step-actions"><button class="btn primary" id="completeCurrent">✓ Marcar realizado</button><button class="btn" id="focusCurrent">⌖ Ver en mapa</button></div><div class="btn-row" style="margin-top:8px"><button class="btn blue" id="navigateOrigin">↗ Ir al origen</button><button class="btn" id="copyCurrent">▣ Copiar enlace</button></div>`;box.append(card);$('completeCurrent').addEventListener('click',()=>setStepState(current.step,'done'));$('focusCurrent').addEventListener('click',()=>{showView('map');focusStep(current);});$('navigateOrigin').addEventListener('click',()=>navigateTo(current.from));$('copyCurrent').addEventListener('click',()=>copyText(`${current.from} → ${current.to}\nOrigen: ${a?.name||''}\nDestino: ${b?.name||''}\nLlaves necesarias: ${current.keyRequired?current.keyQuantity||1:0}`));}
+ const list=$('planList');list.replaceChildren();if(!total){list.innerHTML='<div class="empty">Sin pasos de ejecución.</div>';}else m.plan.forEach((s,i)=>{const st=stateOf(s.step,m),active=nextStep(m)?.step===s.step,a=getPortal(s.from),b=getPortal(s.to),row=document.createElement('div');row.className='rowitem plan-row';row.innerHTML=`<span class="num">${s.step}</span><div class="rowmain"><div class="rowtitle">${s.from} → ${s.to} <span class="pill ${st==='done'?'done':active?'active':''}">${st==='done'?'Hecho':st==='skipped'?'Omitido':st==='blocked'?'Bloqueado':active?'Actual':'Pendiente'}</span></div><div class="rowsub">${esc(a?.name||'')} → ${esc(b?.name||'')}${s.phase?' · '+esc(s.phase):''}</div><div class="step-status-controls"><button data-state="done" class="mini ${st==='done'?'selected':''}">Hecho</button><button data-state="pending" class="mini ${st==='pending'?'selected':''}">Pendiente</button><button data-state="skipped" class="mini ${st==='skipped'?'selected':''}">Omitir</button><button data-state="blocked" class="mini ${st==='blocked'?'selected':''}">Bloqueado</button></div></div><button class="iconbtn" title="Ver en mapa">⌖</button>`;row.querySelector('.iconbtn').addEventListener('click',()=>{showView('map');focusStep(s);});row.querySelectorAll('.mini').forEach(btn=>btn.addEventListener('click',()=>setStepState(s.step,btn.dataset.state)));list.append(row);});renderKeyPlan(m);renderFields(m);$('strategyNotesView').textContent=m.strategyNotes||'ChatGPT no ha incluido notas estratégicas en este plan.';}
+function setStepState(step,state){const m=getMission(),old=stateOf(step,m);if(old===state)return;m.executionLog=m.executionLog||[];m.executionLog.push({step,from:old,to:state,at:new Date().toISOString()});m.executionLog=m.executionLog.slice(-200);m.stepStates=m.stepStates||{};m.stepStates[step]=state;m.completedSteps=m.plan.filter(s=>stateOf(s.step,m)==='done').map(s=>s.step);saveState();renderAll();showView('execution');setStatus(`Paso ${step}: ${state==='done'?'realizado':state==='pending'?'pendiente':state==='skipped'?'omitido':'bloqueado'}.`);}
+function undoStep(){const m=getMission();const action=m.executionLog?.pop();if(!action)return setStatus('No hay cambios de ejecución que deshacer.',false);m.stepStates=m.stepStates||{};m.stepStates[action.step]=action.from;if(action.from==='pending')delete m.stepStates[action.step];m.completedSteps=[];m.completedSteps=m.plan.filter(s=>stateOf(s.step,m)==='done').map(s=>s.step);saveState();renderAll();setStatus(`Se ha revertido el último cambio del paso ${action.step}.`);}
+function focusStep(s){if(!map)return;const run=()=>{if(!map)return;map.invalidateSize({pan:false});const a=getPortal(s.from),b=getPortal(s.to);if(a&&b)map.fitBounds([[a.lat,a.lon],[b.lat,b.lon]],{padding:[50,50],maxZoom:18});};if(activeView==='map')setTimeout(run,230);else setTimeout(run,260);}
+function fitMap(portalSubset=null){if(!map)return;const ps=portalSubset||getMission().portals;if(!ps.length){setStatus('No hay portales para mostrar en el mapa.',false);return;}if(ps.length===1){map.setView([ps[0].lat,ps[0].lon],18);return;}const bounds=L.latLngBounds(ps.map(p=>[p.lat,p.lon]));map.fitBounds(bounds,{padding:[32,32],maxZoom:18});}
+function fitMissionAfterView(){setTimeout(()=>{if(map){map.invalidateSize({pan:false});fitMap();}},270);}
+function navigateTo(id){const p=getPortal(id);if(!p)return;window.open(`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`,'_blank','noopener');}
+function stableHash(obj){const s=JSON.stringify(obj);let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return(h>>>0).toString(16).padStart(8,'0');}
+function analysisInput(m=getMission()){const objective=$('analysisObjective')?.value||'max-fields',extra=$('analysisExtra')?.value?.trim()||'';const core={mission:{id:m.id,name:m.name},coordinateSystem:'WGS84',portals:m.portals.map(p=>({id:p.id,name:p.name,lat:p.lat,lon:p.lon,keysAvailable:p.keysAvailable||0})),existingLinks:m.existingLinks.map(x=>({from:x.from,to:x.to}))};return{app:'Ingress Field Desk',type:'ingress-field-analysis-input',schemaVersion:1,...core,objective,additionalInstructions:extra,datasetHash:stableHash(core),rules:{existingLinksAreAlreadyBuilt:true,existingLinksMustNotBeRepeated:true,portalIdsAreStable:true,keysAvailableAreUserDeclared:true},exportedAt:new Date().toISOString()};}
+function analysisPrompt(data){return`Actúa como planificador técnico de enlaces y Fields de Ingress. Analiza el JSON adjunto y devuelve EXCLUSIVAMENTE un JSON válido, sin Markdown ni comentarios, con el esquema ingress-field-plan v1.\n\nOBJETIVO: ${data.objective==='max-fields'?'Maximizar el número de Fields válidos.':data.objective==='min-travel'?'Reducir los desplazamientos entre portales.':'Equilibrar Fields y facilidad de ejecución.'} No inventes estado del juego que no figure en el archivo. Indicaciones adicionales del usuario: ${data.additionalInstructions||'Ninguna'}.\n\nREGLAS DE DATOS:\n- Los portales se identifican por sus ID; conserva exactamente esos ID.\n- existingLinks son enlaces ya construidos: no los repitas y considéralos al analizar cruces.\n- Usa las coordenadas WGS84 para la geometría.\n- Comprueba que los enlaces propuestos no atraviesen enlaces existentes ni anteriores si ello impide legalmente la construcción.\n- No des por garantizados rango, control de facción, resonadores, disponibilidad real de llaves ni estado actual de los portales: son datos no suministrados. Declara estas limitaciones.\n- Para cada enlace incluye llaves necesarias para el portal destino. Una llave disponible declarada no debe confundirse con una confirmación del inventario real.\n- Agrupa el plan en fases cuando facilite la ejecución y describe la lógica.\n\nFORMATO OBLIGATORIO:\n{\n "app":"Ingress Field Desk", "type":"ingress-field-plan", "schemaVersion":1,\n "sourceMissionId":${JSON.stringify(data.mission.id)}, "sourceMissionName":${JSON.stringify(data.mission.name)}, "sourceDatasetHash":${JSON.stringify(data.datasetHash)},\n "plan":[{"step":1,"from":1,"to":2,"phase":"Fase 1","keyRequired":true,"keyQuantity":1,"fieldsClosed":0,"reason":"...","note":"..."}],\n "keyPlan":[{"portalId":2,"keysRequired":1,"keysAvailable":0,"keysToCollect":1}],\n "fields":[{"name":"Field 1","portals":[1,2,3],"phase":"Fase 1","description":"..."}],\n "strategyNotes":"Supuestos, limitaciones, orden y estrategia."\n}\n\nAntes de devolver el JSON, valida referencias a portales, IDs de pasos únicos, ausencia de autoenlaces y que no propones repetir enlaces existentes. Si el cálculo exacto no es posible con los datos, devuelve una lista limitada y explica lo que falta en strategyNotes.\n\nDATOS DE LA MISIÓN:\n${JSON.stringify(data,null,2)}`;}
+async function copyText(text){try{await navigator.clipboard.writeText(text);setStatus('Copiado al portapapeles.');}catch(e){const t=document.createElement('textarea');t.value=text;document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();if(ok)setStatus('Copiado al portapapeles.');else prompt('Copia este contenido:',text);}}
+function exportAnalysis(){const m=getMission(),data=analysisInput(m),safe=(m.name.replace(/[^a-z0-9áéíóúñ_-]+/gi,'_')||'Mision');downloadText(`Ingress_Analisis_${safe}.json`,JSON.stringify(data,null,2));$('analysisPrompt').value=analysisPrompt(data);setStatus('Datos de análisis exportados. Adjunta ese JSON a ChatGPT y copia las instrucciones.');}
+function copyAnalysisPrompt(){const v=$('analysisPrompt').value;if(!v)return setStatus('Primero genera la exportación de análisis.',false);copyText(v);}
+function validateCandidate(obj){const m=getMission();if(!obj||typeof obj!=='object')throw new Error('El archivo JSON no contiene un objeto válido.');if(obj.schemaVersion&&Number(obj.schemaVersion)>1)throw new Error('Este plan usa una versión de formato más nueva que la admitida.');const raw=obj.plan||obj.links||obj.steps;if(!Array.isArray(raw)||!raw.length)throw new Error('El JSON debe incluir un array "plan" no vacío.');let candidatePortals=m.portals;if(obj.portals&&$('planImportPortals').checked){candidatePortals=obj.portals.map(normalizePortal);const ids=candidatePortals.map(p=>p.id);if(candidatePortals.some(p=>!Number.isInteger(p.id)||p.id<1||!p.name||!validCoords(p.lat,p.lon)||!Number.isInteger(p.keysAvailable)||p.keysAvailable<0)||new Set(ids).size!==ids.length)throw new Error('Los portales del JSON tienen IDs duplicados, coordenadas o datos inválidos.');}const ids=new Set(candidatePortals.map(p=>p.id));if(ids.size!==candidatePortals.length)throw new Error('La misión actual contiene IDs de portal duplicados. Corrige la misión antes de importar.');if(m.existingLinks.some(x=>!ids.has(x.from)||!ids.has(x.to)))throw new Error('Los portales propuestos dejarían enlaces existentes sin referencia. No se puede importar ese reemplazo.');for(const x of raw){if(x.keyQuantity!==undefined&&(!Number.isInteger(Number(x.keyQuantity))||Number(x.keyQuantity)<0))throw new Error('La cantidad de llaves de un paso debe ser un entero igual o superior a cero.');}const plan=raw.map((x,i)=>normalizeStep(x,i+1,ids));if(plan.some(x=>!x))throw new Error('Algún paso usa un portal inexistente, un autoenlace o un número de paso inválido.');const stepIds=plan.map(x=>x.step);if(new Set(stepIds).size!==stepIds.length)throw new Error('El plan contiene números de paso duplicados.');const existing=new Set(m.existingLinks.map(x=>`${x.from}-${x.to}`)),proposed=new Set();for(const s of plan){const p=norm(s.from,s.to),k=`${p.from}-${p.to}`;if(existing.has(k))throw new Error(`El plan repite un enlace que ya existe: ${s.from} ↔ ${s.to}.`);if(proposed.has(k))throw new Error(`El plan repite el enlace ${s.from} ↔ ${s.to}.`);proposed.add(k);}const core={mission:{id:m.id,name:m.name},coordinateSystem:'WGS84',portals:m.portals.map(p=>({id:p.id,name:p.name,lat:p.lat,lon:p.lon,keysAvailable:p.keysAvailable||0})),existingLinks:m.existingLinks.map(x=>({from:x.from,to:x.to}))},hash=stableHash(core),warnings=[];if(obj.sourceDatasetHash&&obj.sourceDatasetHash!==hash)warnings.push('El hash de datos no coincide con la misión actual. Puede que hayas modificado portales o enlaces desde la exportación.');if(obj.sourceMissionId&&obj.sourceMissionId!==m.id)warnings.push('El plan fue calculado para otra misión (ID distinto).');const importedKeyPlan=Array.isArray(obj.keyPlan)?obj.keyPlan:[];for(const k of importedKeyPlan){if(!ids.has(Number(k.portalId))||![k.keysRequired,k.keysAvailable,k.keysToCollect].every(v=>Number.isInteger(Number(v))&&Number(v)>=0))throw new Error('El resumen de llaves contiene un portal desconocido o cantidades inválidas.');}const fields=Array.isArray(obj.fields)?obj.fields:[];for(const f of fields){if(f.portals!==undefined&&(!Array.isArray(f.portals)||f.portals.some(id=>!ids.has(Number(id)))))throw new Error(`El Field «${f.name||f.label||'sin nombre'}» contiene un ID de portal inexistente.`);}return{plan:plan.sort((a,b)=>a.step-b.step),portals:candidatePortals,replacePortals:!!(obj.portals&&$('planImportPortals').checked),keyPlan:importedKeyPlan,fields,strategyNotes:String(obj.strategyNotes||''),warnings,source:obj,targetMissionId:m.id,targetDatasetHash:hash};}
+function importPlan(){try{const obj=JSON.parse($('planJson').value);pendingPlan=validateCandidate(obj);const p=pendingPlan,el=$('planPreview');el.classList.remove('hide');$('planPreviewInfo').innerHTML=`<strong>${p.plan.length} pasos</strong> · ${p.portals.length} portales · ${p.fields.length} Fields descritos · ${p.keyPlan.length} registros de llaves · ${p.replacePortals?'actualizará los portales':'conservará los portales actuales'}${p.warnings.length?`<div class="status error" style="margin-top:8px">${p.warnings.map(esc).join('<br>')}</div>`:'<div class="status ok" style="margin-top:8px">Referencias de portales y pasos validadas. Revisa igualmente el contenido antes de confirmar.</div>'}`;setStatus('Plan validado preliminarmente. Revísalo y confirma la importación.',false);}catch(e){pendingPlan=null;$('planPreview').classList.add('hide');alert('No se pudo validar el plan:\n'+e.message);}}
+function commitPlan(){if(!pendingPlan)return;const p=pendingPlan,m=getMission(),core={mission:{id:m.id,name:m.name},coordinateSystem:'WGS84',portals:m.portals.map(x=>({id:x.id,name:x.name,lat:x.lat,lon:x.lon,keysAvailable:x.keysAvailable||0})),existingLinks:m.existingLinks.map(x=>({from:x.from,to:x.to}))};if(m.id!==p.targetMissionId||stableHash(core)!==p.targetDatasetHash){pendingPlan=null;$('planPreview').classList.add('hide');alert('La misión o sus datos han cambiado desde la vista previa. Vuelve a validar el plan antes de importarlo.');return;}m.plan=p.plan;m.stepStates={};m.completedSteps=[];m.executionLog=[];m.keyPlan=p.keyPlan;m.fields=p.fields;m.strategyNotes=p.strategyNotes;if(p.replacePortals&&p.portals!==m.portals)m.portals=p.portals.map(x=>({...x}));pendingPlan=null;$('planPreview').classList.add('hide');$('planJson').value='';saveState();renderAll();showView('execution');setStatus(`Plan importado: ${m.plan.length} enlaces en orden de ejecución.`);}
+function cancelPlan(){pendingPlan=null;$('planPreview').classList.add('hide');setStatus('Importación cancelada. La misión no se ha modificado.');}
+function dataObject(m=getMission()){return{app:'Ingress Field Desk',type:'ingress-field-mission',schemaVersion:4,coordinateSystem:'WGS84',mission:{id:m.id,name:m.name,createdAt:m.createdAt,updatedAt:m.updatedAt},portals:m.portals.map(p=>({...p})),existingLinks:m.existingLinks.map(x=>({from:x.from,to:x.to})),plan:m.plan.map(s=>({...s})),completedSteps:[...m.completedSteps],stepStates:{...m.stepStates},executionLog:[...(m.executionLog||[])],linkActionLog:[...(m.linkActionLog||[])],keyPlan:computeKeyPlan(m),fields:[...(m.fields||[])],strategyNotes:m.strategyNotes||'',globalCatalog:[...globalCatalog],exportedAt:new Date().toISOString()};}
+function summaryText(){const m=getMission(),d=dataObject(m);return[`INGRESS FIELD DESK · ${m.name}`,`Portales: ${d.portals.length}`,`Enlaces existentes (${d.existingLinks.length}):`,...(d.existingLinks.length?d.existingLinks.map(x=>`${x.from} ↔ ${x.to}`):['(ninguno)']),'','COORDENADAS WGS84:',...d.portals.map(p=>`${p.id}. ${p.name} — ${p.lat.toFixed(6)}, ${p.lon.toFixed(6)} · Llaves disponibles: ${p.keysAvailable||0}`),'',`PLAN (${d.plan.length} pasos):`,...d.plan.map(s=>`${s.step}. ${s.from} → ${s.to} · ${stateOf(s.step,m)}`)].join('\n');}
+function exportMission(){const m=getMission(),d=dataObject(m),safe=(m.name.replace(/[^a-z0-9áéíóúñ_-]+/gi,'_')||'Ingress_Mision');downloadText(`${safe}_backup.json`,JSON.stringify(d,null,2));setStatus('Copia JSON exportada con misión e historial global.');}
+function validateMissionObject(src){if(!Array.isArray(src.portals)||!Array.isArray(src.existingLinks||[]))throw new Error('El archivo no contiene portales y enlaces con el formato esperado.');const portalList=src.portals.map(normalizePortal),ids=portalList.map(p=>p.id);if(portalList.some(p=>!Number.isInteger(p.id)||p.id<1||!p.name||!validCoords(p.lat,p.lon)||!Number.isInteger(p.keysAvailable)||p.keysAvailable<0)||new Set(ids).size!==ids.length)throw new Error('La copia contiene portales duplicados o datos no válidos. No se ha importado.');const set=new Set(ids),seen=new Set();for(const l of src.existingLinks||[]){const a=Number(l.from??l.a),b=Number(l.to??l.b),p=norm(a,b),k=`${p.from}-${p.to}`;if(a===b||!set.has(a)||!set.has(b))throw new Error(`Enlace existente inválido: ${a} ↔ ${b}.`);if(seen.has(k))throw new Error(`La copia contiene el enlace duplicado ${k}.`);seen.add(k);}return sanitizeMission({...src,portals:portalList,id:uuid()});}
+function importMissionObject(obj){if(obj.type==='ingress-field-plan'||obj.type==='ingress-field-analysis-input'||(obj.plan&&!obj.portals)){if(obj.type==='ingress-field-analysis-input'){alert('Este es el archivo de entrada para ChatGPT, no un plan de ejecución.');return;}$('planJson').value=JSON.stringify(obj,null,2);showView('execution');setStatus('Plan detectado. Pulsa «Validar plan» y revisa la vista previa.');return;}const src=obj.mission?{...obj.mission,...obj}:obj;if(src.schemaVersion&&Number(src.schemaVersion)>4)throw new Error('Esta copia usa una versión de formato más nueva. Actualiza Field Desk antes de importarla.');const m=validateMissionObject(src);m.name=src.mission?.name||src.name||src.title||'Misión importada';if(Array.isArray(obj.globalCatalog))upsertCatalogPortals(obj.globalCatalog);missions.push(m);currentId=m.id;saveState();renderAll();showView('map');fitMissionAfterView();setStatus(`Misión importada: ${m.name}.`);}
+
+async function testWorkerConnection(){
+ const endpoint=($('workerEndpoint').value||workerUrl||DEFAULT_WORKER_URL).trim();
+ const box=$('workerTestStatus');
+ box.textContent='Probando conexión con el Worker…';
+ try{
+  const res=await fetch(endpoint,{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({text:'Test Portal; 39.470486, -0.419885'})
+  });
+  const data=await res.json();
+  if(!res.ok)throw new Error(data&&data.error?data.error:`HTTP ${res.status}`);
+  box.textContent=`Conexión correcta: el Worker respondió con ${data.count||0} portal(es) de prueba.`;
+  setStatus('Worker IA verificado y operativo.');
+ }catch(err){
+  box.textContent=`Fallo de conexión: ${err.message}`;
+  setStatus(`Error conectando con el Worker: ${err.message}`,false);
+ }
+}
+
+function renderMissions(){
+ const el=$('missionList');el.replaceChildren();
+ missions.forEach(m=>{
+  const active=m.id===currentId,row=document.createElement('div');row.className='rowitem';
+  row.innerHTML=`<span class="num">${active?'✓':'⌖'}</span><div class="rowmain"><div class="rowtitle">${esc(m.name)} ${active?'<span class="pill done">Activa</span>':''}</div><div class="rowsub">${m.portals.length} portales · ${m.existingLinks.length} enlaces · ${m.plan.length} pasos · ${m.completedSteps.length} hechos</div></div><button class="iconbtn" title="Abrir misión">→</button>`;
+  row.querySelector('button').addEventListener('click',()=>{currentId=m.id;selectedPortal=null;linkModeActive=false;saveState();renderAll();showView('map');fitMissionAfterView();});
+  el.append(row);
+ });
+ $('renameMission').value=getMission().name;
+ $('workerEndpoint').value=workerUrl||DEFAULT_WORKER_URL;
+}
+function newMission(){const name=prompt('Nombre de la nueva misión:','Nueva misión');if(name===null||!name.trim())return;const m=makeMission(name.trim(),[],[]);missions.push(m);currentId=m.id;saveState();renderAll();showView('portals');setStatus('Misión creada. Añade las coordenadas de sus portales.');}
+function duplicateMission(){const m=getMission(),copy=sanitizeMission({...dataObject(m),id:uuid(),name:m.name+' · copia'});copy.id=uuid();copy.name=m.name+' · copia';missions.push(copy);currentId=copy.id;saveState();renderAll();showView('map');fitMissionAfterView();setStatus('Misión duplicada con su plan y progreso.');}
+function deleteMission(){if(missions.length<2)return alert('Debe quedar al menos una misión guardada.');const m=getMission();if(!confirm(`¿Eliminar definitivamente la misión «${m.name}» de este navegador? (Sus portales seguirán disponibles en el historial global).`))return;missions=missions.filter(x=>x.id!==m.id);currentId=missions[0].id;saveState();renderAll();showView('map');}
+function renderAll(){const m=getMission();if(!m)return;$('missionCaption').textContent=`${m.name} · ${storageBlocked?'Guardado automático bloqueado':'Guardado automático · '+globalCatalog.length+' portales en historial'}`;$('missionQuick').replaceChildren();missions.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;$('missionQuick').append(o);});$('missionQuick').value=m.id;renderMap();$('undoLink').disabled=!(m.linkActionLog&&m.linkActionLog.length);renderSelects();renderExisting();renderPortals();renderExecution();renderMissions();renderStorageBanner();}
+
+// Event binding
+document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+$('missionQuick').addEventListener('change',e=>{currentId=e.target.value;selectedPortal=null;linkModeActive=false;saveState();renderAll();showView('map');fitMissionAfterView();});
+$('mapContextLayer').addEventListener('change',e=>{mapContextMode=e.target.value;renderMap();});
+$('fitMap').addEventListener('click',()=>fitMap());
+$('mapGoCurrent').addEventListener('click',()=>{const s=nextStep();if(s)focusStep(s);else setStatus('No hay un paso pendiente.',false);});
+$('mapAddLink').addEventListener('click',toggleLinkMode);$('undoLink').addEventListener('click',undoLinkAction);$('goExecution').addEventListener('click',()=>showView('execution'));
+$('addExistingLink').addEventListener('click',()=>addExisting($('linkFrom').value,$('linkTo').value));
+$('importCoordsAI').addEventListener('click',importCoordinatesWithAI);
+$('importCoords').addEventListener('click',importCoordinates);
+$('portalSearch').addEventListener('input',renderPortals);
+$('historySearch').addEventListener('input',renderHistoryList);
+$('importBulkLinks').addEventListener('click',importBulkLinks);
+document.querySelectorAll('[data-coordmode]').forEach(b=>b.addEventListener('click',()=>{coordMode=b.dataset.coordmode;document.querySelectorAll('[data-coordmode]').forEach(x=>x.classList.toggle('active',x===b));}));
+document.querySelectorAll('[data-portaltab]').forEach(b=>b.addEventListener('click',()=>{
+ portalTab=b.dataset.portaltab;
+ document.querySelectorAll('[data-portaltab]').forEach(x=>x.classList.toggle('active',x===b));
+ $('panelMissionPortals').classList.toggle('hide',portalTab!=='mission');
+ $('panelHistoryPortals').classList.toggle('hide',portalTab!=='history');
+}));
+$('undoStep').addEventListener('click',undoStep);$('importPlan').addEventListener('click',importPlan);$('confirmPlanImport').addEventListener('click',commitPlan);$('cancelPlanImport').addEventListener('click',cancelPlan);$('copyExecution').addEventListener('click',()=>copyText(getMission().plan.map(s=>`${s.step}. ${s.from} → ${s.to}${s.phase?' · '+s.phase:''}`).join('\n')));$('copySummary').addEventListener('click',()=>copyText(summaryText()));
+$('exportAnalysis').addEventListener('click',exportAnalysis);$('copyAnalysisPrompt').addEventListener('click',copyAnalysisPrompt);$('newMission').addEventListener('click',newMission);$('duplicateMission').addEventListener('click',duplicateMission);
+$('saveMissionName').addEventListener('click',()=>{const name=$('renameMission').value.trim();if(!name)return;getMission().name=name;saveState();renderAll();setStatus('Nombre de misión guardado.');});
+$('saveWorkerUrl').addEventListener('click',()=>{const url=$('workerEndpoint').value.trim();if(!url)return;workerUrl=url;saveState();$('workerTestStatus').textContent='URL del Worker guardada: '+workerUrl;setStatus('URL del Worker actualizada.');});
+$('testWorkerBtn').addEventListener('click',testWorkerConnection);
+$('deleteMission').addEventListener('click',deleteMission);$('exportMission').addEventListener('click',exportMission);$('downloadRecovery').addEventListener('click',downloadRecovery);$('startFreshStorage').addEventListener('click',startFreshStorage);
+$('missionFile').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{const obj=JSON.parse(await file.text());importMissionObject(obj);}catch(err){alert('No se pudo leer el JSON: '+err.message);}e.target.value='';});
+loadState();renderAll();initMap();window.addEventListener('resize',()=>{if(map)setTimeout(()=>map.invalidateSize(),120);});
+</script>
+</body>
+</html>
